@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice Hub — IP Law Exam</title>
+<style>
+:root{
+  --accent:#0b6e4f; --accent-dark:#075c41; --bg:#fbfaf7; --ink:#1c1c1c;
+  --muted:#5a5a5a; --line:#e3e0d8; --box:#f1f6f3; --red:#c0392b; --gold:#e0a106;
+  --green:#28a745; --green-bg:#d4edda; --red-bg:#f8d7da;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding:28px 22px 100px}
+.topbar{background:var(--accent);color:#fff;padding:13px 22px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.topbar a{color:#cdeede;text-decoration:none;margin-right:14px;font-weight:500}
+.topbar a:hover{text-decoration:underline}
+h1{font-size:1.85rem;line-height:1.25;margin:.2em 0 .4em;border-bottom:3px solid var(--accent);padding-bottom:.3em}
+h2{font-size:1.3rem;margin:1.5em 0 .4em;color:var(--accent)}
+h3{font-size:1.05rem;margin:1.2em 0 .3em}
+p{margin:.5em 0}
+
+/* Mode tabs */
+.mode-tabs{display:flex;gap:6px;margin:18px 0 22px;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+.mode-tab{background:none;border:none;padding:11px 18px;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.mode-tab:hover{color:var(--ink)}
+.mode-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+.panel{display:none}
+.panel.active{display:block}
+
+/* Exam selector buttons */
+.exam-sel{display:flex;gap:8px;margin:8px 0 18px;flex-wrap:wrap}
+.btn{background:#fff;border:1.5px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:8px;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Quiz */
+.quiz-stats{display:flex;justify-content:space-between;align-items:center;background:var(--box);border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin:0 0 18px;flex-wrap:wrap;gap:10px}
+.quiz-stats .stat{font-size:.92rem;font-weight:600}
+.quiz-stats .stat span{color:var(--accent);font-size:1.05rem}
+.progress{height:8px;background:#e8e8e2;border-radius:4px;overflow:hidden;flex:1;min-width:140px;margin:0 14px}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),#2a9d75);transition:width .3s}
+
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 4px rgba(0,0,0,.03);margin:0 0 18px}
+.qnum{font-size:.78rem;font-weight:700;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+.qtext{font-size:1.05rem;font-weight:600;margin:0 0 16px;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:#fafaf6;border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;text-align:left;font-size:.94rem;cursor:pointer;transition:all .12s;font-family:inherit;color:var(--ink);line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--accent);background:#fff}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--green-bg);border-color:var(--green);font-weight:600}
+.opt.wrong{background:var(--red-bg);border-color:var(--red)}
+.opt.correct::before{content:"✓ ";font-weight:700;color:var(--green)}
+.opt.wrong::before{content:"✗ ";font-weight:700;color:var(--red)}
+
+.explanation{margin-top:18px;padding:14px 16px;background:#fff8e7;border-left:4px solid var(--gold);border-radius:0 8px 8px 0;font-size:.92rem;line-height:1.55}
+.explanation strong{color:#7a5a00}
+.explanation ul{margin:.4em 0;padding-left:1.3em}
+.explanation li{margin:.2em 0}
+
+.nav-btns{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* Final results */
+.results{text-align:center;padding:30px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.results .score{font-size:3.5rem;font-weight:800;color:var(--accent);margin:8px 0}
+.results .pct{font-size:1.2rem;font-weight:600;color:var(--muted);margin-bottom:18px}
+.results .verdict{font-size:1.1rem;margin:18px 0;padding:12px;border-radius:8px}
+.verdict.great{background:var(--green-bg);color:#0f5c1f}
+.verdict.good{background:#fff3cd;color:#856404}
+.verdict.work{background:var(--red-bg);color:#721c24}
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:20px}
+.flashcard{width:100%;max-width:560px;min-height:240px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:30px 26px;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:transform .4s,box-shadow .2s}
+.flashcard:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.fc-front{font-size:1.3rem;font-weight:600}
+.fc-back{font-size:1rem;line-height:1.55;text-align:left}
+.fc-back strong{color:var(--accent)}
+.fc-hint{position:absolute;top:10px;right:14px;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fc-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.fc-counter{font-size:.88rem;color:var(--muted);font-weight:600}
+
+/* Scenarios */
+.scenario-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:0 0 22px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.scenario-card .label{display:inline-block;background:var(--accent);color:#fff;font-size:.74rem;font-weight:700;padding:3px 11px;border-radius:14px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+.scenario-card h3{margin-top:.2em}
+.facts{background:var(--box);border-radius:8px;padding:14px 18px;font-style:italic;font-size:.94rem;margin:.8em 0 1em;line-height:1.55}
+.reveal{margin-top:14px}
+.reveal-content{display:none;background:#f9fdfa;border:1px solid #c8e4d6;border-radius:8px;padding:14px 18px;margin-top:10px;animation:slidedown .3s ease}
+.reveal-content.shown{display:block}
+@keyframes slidedown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.reveal-content ul{margin:.4em 0;padding-left:1.4em}
+.reveal-content li{margin:.3em 0;font-size:.93rem}
+
+/* Cheat sheet */
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.cheat-item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:.9rem}
+.cheat-item h4{margin:0 0 5px;color:var(--accent);font-size:.95rem}
+.cheat-item p{margin:0;line-height:1.45}
+
+/* Toggles */
+.toggles{display:flex;gap:14px;font-size:.88rem;margin:10px 0 16px;flex-wrap:wrap;color:var(--muted)}
+.toggles label{display:flex;align-items:center;gap:5px;cursor:pointer}
+
+/* Hide initially */
+[hidden]{display:none !important}
+
+/* Small */
+@media(max-width:600px){
+  .qcard{padding:18px 16px}
+  .qtext{font-size:1rem}
+  .opt{font-size:.9rem;padding:10px 14px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">IP Law Exam &nbsp;
+  <a href="index.html">Home</a>
+  <a href="00_START_HERE.html">Start Here</a>
+  <a href="01_Master_Study_Guide.html">Study Guide</a>
+  <a href="02_Mock_and_Past_Exams.html">Mocks</a>
+  <a href="03_Quiz.html">⚡ Practice Hub</a>
+</div>
+
+<div class="wrap">
+<h1>Practice Hub</h1>
+<p style="color:var(--muted);margin:0 0 14px">Everything you need to drill the exam: live MCQs with explanations, flashcards, scenario practice, and a final-minute cheat sheet.</p>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" data-mode="quiz">📝 Quiz Mode</button>
+  <button class="mode-tab" data-mode="flashcards">🎴 Flashcards</button>
+  <button class="mode-tab" data-mode="scenarios">📚 Scenarios</button>
+  <button class="mode-tab" data-mode="compare">📊 Compare</button>
+  <button class="mode-tab" data-mode="cheatsheet">⚡ Last-Minute Cheat Sheet</button>
+  <button class="mode-tab" data-mode="articles">📜 Key Articles</button>
+</div>
+
+<!-- ============== QUIZ MODE ============== -->
+<div class="panel active" id="panel-quiz">
+  <h2 style="margin-top:.4em">Pick an Exam to Drill</h2>
+  <div class="exam-sel">
+    <button class="btn primary" data-exam="A">📋 Exam A (14 Q)</button>
+    <button class="btn" data-exam="B">📋 Exam B (12 Q)</button>
+    <button class="btn" data-exam="EXTRA">🎯 Extra Practice (15 Q)</button>
+    <button class="btn" data-exam="ALL">🔥 All Mixed (41 Q)</button>
+    <button class="btn" data-exam="TRAPS">⚠ Trap Questions Only</button>
+  </div>
+
+  <div class="toggles">
+    <label><input type="checkbox" id="shuffle-toggle"> Shuffle questions</label>
+    <label><input type="checkbox" id="instant-explain" checked> Show explanation immediately</label>
+  </div>
+
+  <div id="quiz-container">
+    <div class="quiz-stats">
+      <div class="stat">Score: <span id="score-display">0/0</span></div>
+      <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      <div class="stat">Q <span id="q-num">1</span> / <span id="q-total">14</span></div>
+    </div>
+
+    <div id="question-area"></div>
+
+    <div class="nav-btns">
+      <button class="btn" id="prev-btn">← Previous</button>
+      <button class="btn primary" id="next-btn">Next →</button>
+    </div>
+  </div>
+
+  <div id="results-area" hidden></div>
+</div>
+
+<!-- ============== FLASHCARDS MODE ============== -->
+<div class="panel" id="panel-flashcards">
+  <h2 style="margin-top:.4em">🎴 Concept Flashcards</h2>
+  <p style="color:var(--muted)">Click the card to flip. Mark each as known to move on, or save it for another round.</p>
+
+  <div class="exam-sel">
+    <button class="btn primary" data-deck="all">All concepts (60)</button>
+    <button class="btn" data-deck="copyright">Copyright</button>
+    <button class="btn" data-deck="patents">Patents</button>
+    <button class="btn" data-deck="software">Software</button>
+    <button class="btn" data-deck="ts">Trade Secrets</button>
+    <button class="btn" data-deck="db">Databases</button>
+    <button class="btn" data-deck="gdpr">GDPR</button>
+    <button class="btn" data-deck="data">Data Law</button>
+    <button class="btn" data-deck="cases">Key Cases</button>
+  </div>
+
+  <div class="fc-wrap">
+    <div class="fc-counter" id="fc-counter">Card 1 / 60</div>
+    <div class="flashcard" id="flashcard">
+      <div class="fc-hint">Click to flip</div>
+      <div class="fc-front" id="fc-front">Loading...</div>
+      <div class="fc-back" id="fc-back" hidden></div>
+    </div>
+    <div class="fc-controls">
+      <button class="btn" id="fc-prev">← Previous</button>
+      <button class="btn" id="fc-flip">🔄 Flip</button>
+      <button class="btn primary" id="fc-next">Next →</button>
+      <button class="btn" id="fc-shuffle">🔀 Shuffle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== SCENARIOS MODE ============== -->
+<div class="panel" id="panel-scenarios">
+  <h2 style="margin-top:.4em">📚 Scenario Practice</h2>
+  <p style="color:var(--muted)">Read the facts. Outline your answer mentally (or on paper). Then reveal the issues, then the full model answer. The third step (model answer) shows you the precise language to use.</p>
+
+  <div id="scenarios-list"></div>
+</div>
+
+<!-- ============== COMPARE MODE ============== -->
+<div class="panel" id="panel-compare">
+  <h2 style="margin-top:.4em">📊 Side-by-Side Comparisons</h2>
+  <p style="color:var(--muted)">The differences the exam tests over and over. Memorise these tables — they answer half the MCQs.</p>
+
+  <h3>1. Civil Law vs Common Law (the big one)</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Civil Law (FR, IT, DE, EU)</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Common Law (US, UK, CA, AU)</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Foundation</strong></td><td style="border:1px solid var(--line);padding:7px">Codified statutes — written codes are primary source</td><td style="border:1px solid var(--line);padding:7px">Judicial precedent — judge-made law builds case by case</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Copyright rationale</strong></td><td style="border:1px solid var(--line);padding:7px">Natural rights — work expresses <strong>author's personality</strong></td><td style="border:1px solid var(--line);padding:7px">Economic incentives — reward to <strong>promote progress</strong></td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Authorship</strong></td><td style="border:1px solid var(--line);padding:7px">Only a <strong>natural person</strong></td><td style="border:1px solid var(--line);padding:7px">Natural OR <strong>legal persons</strong> (companies can be authors)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Fixation</strong></td><td style="border:1px solid var(--line);padding:7px">NOT required — protection from the moment of expression</td><td style="border:1px solid var(--line);padding:7px"><strong>REQUIRED</strong> — work must be in a tangible medium</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Originality standard</strong></td><td style="border:1px solid var(--line);padding:7px">"Imprint of author's personality" / intellectual creation</td><td style="border:1px solid var(--line);padding:7px">UK historic: "skill, labour, judgment" / "sweat of the brow". US (<em>Feist</em>): "modicum of creativity"</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Moral rights</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>STRONG</strong> — paternity, integrity, divulgation, withdrawal</td><td style="border:1px solid var(--line);padding:7px"><strong>WEAK</strong> — minimal; often handled via contract/torts</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Exceptions</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>Closed list</strong> (EU InfoSoc Art. 5). No general fair use</td><td style="border:1px solid var(--line);padding:7px"><strong>Open clause</strong> — US "fair use" (4-factor test), UK "fair dealing" (closed purposes)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Duration</strong></td><td style="border:1px solid var(--line);padding:7px">EU: 70 years p.m.a.</td><td style="border:1px solid var(--line);padding:7px">US: 70 p.m.a. for individuals; <strong>95 years for corporate works</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="explanation" style="background:#e7f5ed;border-left-color:var(--accent)">
+    <strong>Exam-relevant shortcuts:</strong>
+    <ul>
+      <li>"Which requirement exists in common law but NOT civil law?" → <strong>Fixation</strong></li>
+      <li>"Which rationale is civil law?" → <strong>Author's personality / natural rights</strong></li>
+      <li>"Which rationale is common law?" → <strong>Economic incentives / progress</strong></li>
+      <li>"Where are moral rights strong?" → <strong>Civil law</strong></li>
+      <li>"Where does fair use exist?" → <strong>US (common law)</strong> — EU uses a closed list</li>
+      <li>"Who can be an author in civil law?" → <strong>Only natural persons</strong> (no companies)</li>
+    </ul>
+  </div>
+
+  <div class="explanation" style="background:#fff8e7">
+    <strong>Real example:</strong><br>
+    In France (civil law): if Picasso paints something, it's protected the moment he finishes — no fixation needed.<br>
+    In the US (common law): if you improvise a song and never record it, you have <strong>no copyright</strong> until it's fixed. The melody existed; the copyright didn't.
+  </div>
+
+  <h3>2. Trade Secret vs Patent</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Trade Secret</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Patent</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Scope of protection</strong></td><td style="border:1px solid var(--line);padding:7px">Only vs <strong>unlawful</strong> acquisition/use/disclosure</td><td style="border:1px solid var(--line);padding:7px"><em>Erga omnes</em> — vs ANY use</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>What's protected</strong></td><td style="border:1px solid var(--line);padding:7px">The secrecy itself (not objective content)</td><td style="border:1px solid var(--line);padding:7px">The objective content of the invention</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Disclosure</strong></td><td style="border:1px solid var(--line);padding:7px">None — must remain secret</td><td style="border:1px solid var(--line);padding:7px">Published / public</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Duration</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>Potentially perpetual</strong> (Coca-Cola since 1886)</td><td style="border:1px solid var(--line);padding:7px"><strong>20 years from filing</strong> (non-renewable)</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Registration</strong></td><td style="border:1px solid var(--line);padding:7px">None — automatic protection</td><td style="border:1px solid var(--line);padding:7px">Required + fees + examination</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Reverse engineering</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>ALLOWED</strong> (lawful acquisition)</td><td style="border:1px solid var(--line);padding:7px"><strong>NOT allowed</strong> — independent recreation still infringes</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Independent invention</strong></td><td style="border:1px solid var(--line);padding:7px">Allowed — no monopoly</td><td style="border:1px solid var(--line);padding:7px">First-to-file beats independent inventors</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3. Copyright vs Patent (for Software)</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Copyright (Software Dir.)</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Patent (CII)</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>What's protected</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>Expression</strong> — source &amp; object code, PDM</td><td style="border:1px solid var(--line);padding:7px"><strong>Technical solution</strong> / functionality (algorithm)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Against what</strong></td><td style="border:1px solid var(--line);padding:7px">Copying only</td><td style="border:1px solid var(--line);padding:7px">Copying AND independent development</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Duration</strong></td><td style="border:1px solid var(--line);padding:7px">70 years p.m.a.</td><td style="border:1px solid var(--line);padding:7px">20 years from filing</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Registration</strong></td><td style="border:1px solid var(--line);padding:7px">None (automatic)</td><td style="border:1px solid var(--line);padding:7px">Required</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Threshold</strong></td><td style="border:1px solid var(--line);padding:7px">Originality (low — author's own intellectual creation)</td><td style="border:1px solid var(--line);padding:7px">Novelty + inventive technical step + industrial application + disclosure</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Workaround?</strong></td><td style="border:1px solid var(--line);padding:7px">Write a new program with same functionality (<em>SAS v WPL</em>) — fine</td><td style="border:1px solid var(--line);padding:7px">Any program achieving same technical result infringes</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4. Database Copyright vs Sui Generis</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Copyright (Art. 3)</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Sui generis (Art. 7)</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Trigger</strong></td><td style="border:1px solid var(--line);padding:7px">Original <strong>selection or arrangement</strong> = author's own intellectual creation</td><td style="border:1px solid var(--line);padding:7px"><strong>Substantial investment</strong> in obtaining, verification, or presentation</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>What's protected</strong></td><td style="border:1px solid var(--line);padding:7px">Structure only — never the data inside</td><td style="border:1px solid var(--line);padding:7px">Against extraction / re-utilisation of substantial part</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Duration</strong></td><td style="border:1px solid var(--line);padding:7px">Standard copyright term (70y p.m.a.)</td><td style="border:1px solid var(--line);padding:7px">15 years (restarts with new substantial investment)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Key case</strong></td><td style="border:1px solid var(--line);padding:7px"><em>Football Dataco</em> — labour/skill NOT enough</td><td style="border:1px solid var(--line);padding:7px"><em>BHB</em> — investment in OBTAINING, not in CREATING data (spin-off doctrine)</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>MCQ trap</strong></td><td style="border:1px solid var(--line);padding:7px">"Original selection/arrangement" = copyright reason</td><td style="border:1px solid var(--line);padding:7px">"Substantial investment" = sui generis reason. NOT original selection!</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5. International Data Transfers (SCCs vs BCRs vs Adequacy)</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Mechanism</th><th style="border:1px solid var(--line);padding:8px;text-align:left">What it is</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Use case</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Adequacy Decision (Art. 45)</strong></td><td style="border:1px solid var(--line);padding:7px">Commission decides the third country offers adequate protection</td><td style="border:1px solid var(--line);padding:7px">EU-US DPF (2023), UK, Japan, etc. — transfer freely</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>SCCs (Art. 46)</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>Standardised contracts</strong> from the Commission providing appropriate safeguards</td><td style="border:1px solid var(--line);padding:7px">Most common fallback when no adequacy decision exists. Between any two companies.</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>BCRs (Art. 47)</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>Internal rules</strong> adopted by a corporate group for intra-group transfers</td><td style="border:1px solid var(--line);padding:7px">Multinationals transferring data between their own subsidiaries</td></tr>
+    </tbody>
+  </table>
+  <div class="explanation" style="background:#e7f5ed;border-left-color:var(--accent)">
+    <strong>Watch this trap:</strong> "Internal rules of a corporate group" = <strong>BCRs</strong>, NOT SCCs. SCCs are standardised contracts, not internal rules.
+  </div>
+
+  <h3>6. CDSM TDM Exceptions — Art. 3 vs Art. 4</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Art. 3 (Research)</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Art. 4 (General)</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Who benefits</strong></td><td style="border:1px solid var(--line);padding:7px">Research organisations &amp; cultural heritage institutions</td><td style="border:1px solid var(--line);padding:7px">Anyone (incl. commercial firms, AI companies)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Opt-out by rights-holder?</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>NO — cannot be overridden by contract</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>YES — opt-out via machine-readable means</strong> (robots.txt, metadata)</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Key case</strong></td><td style="border:1px solid var(--line);padding:7px">—</td><td style="border:1px solid var(--line);padding:7px"><em>Kneschke v LAION</em> (DE 2024) — opt-out in natural language FAILED; must be machine-readable</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7. Algorithmic Collusion — Explicit vs Tacit</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Explicit (digital cartel)</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Tacit (algorithmic)</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>How it forms</strong></td><td style="border:1px solid var(--line);padding:7px">Humans agree to fix prices; algorithm implements it</td><td style="border:1px solid var(--line);padding:7px">ML algorithms independently learn to collude — NO human agreement</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Legal status</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>UNLAWFUL</strong> (Art. 101 TFEU / Sherman §1)</td><td style="border:1px solid var(--line);padding:7px"><strong>Currently LAWFUL</strong> (open question; antitrust doesn't condemn mere parallel conduct)</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Key case</strong></td><td style="border:1px solid var(--line);padding:7px"><em>Topkins</em> (US 2015) — posters on Amazon. Designer can be facilitator.</td><td style="border:1px solid var(--line);padding:7px">No major case yet</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8. Provided/Observed vs Inferred Data (Inference Economy)</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Provided / Observed</th><th style="border:1px solid var(--line);padding:8px;text-align:left">Inferred / Derived</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Examples</strong></td><td style="border:1px solid var(--line);padding:7px">Name, address, search history, location, clicks</td><td style="border:1px solid var(--line);padding:7px">Credit score, health risk profile, behavioural classification</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>GDPR portability (Art. 20)</strong></td><td style="border:1px solid var(--line);padding:7px"><strong>COVERED</strong> — you can demand a copy</td><td style="border:1px solid var(--line);padding:7px"><strong>NOT covered</strong> — regulatory gap</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Data Act</strong></td><td style="border:1px solid var(--line);padding:7px">Included</td><td style="border:1px solid var(--line);padding:7px"><strong>Explicitly excluded</strong> (Recital 15)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Is it personal data?</strong></td><td style="border:1px solid var(--line);padding:7px">Yes (clearly)</td><td style="border:1px solid var(--line);padding:7px">Debated — guidance trends toward yes if person-linked</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9. EU vs US Copyright — Quick Map</h3>
+  <table style="border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92rem">
+    <thead><tr style="background:var(--box)"><th style="border:1px solid var(--line);padding:8px;text-align:left">Aspect</th><th style="border:1px solid var(--line);padding:8px;text-align:left">EU</th><th style="border:1px solid var(--line);padding:8px;text-align:left">US</th></tr></thead>
+    <tbody>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Originality</strong></td><td style="border:1px solid var(--line);padding:7px">Author's own intellectual creation (free &amp; creative choices)</td><td style="border:1px solid var(--line);padding:7px">"Modicum of creativity" (<em>Feist</em>)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>Fixation</strong></td><td style="border:1px solid var(--line);padding:7px">Not required</td><td style="border:1px solid var(--line);padding:7px">Required (17 USC §102)</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Exceptions regime</strong></td><td style="border:1px solid var(--line);padding:7px">Closed list (Art. 5 InfoSoc)</td><td style="border:1px solid var(--line);padding:7px">Fair use (open, 4-factor)</td></tr>
+      <tr style="background:#f7f5f0"><td style="border:1px solid var(--line);padding:7px"><strong>TDM</strong></td><td style="border:1px solid var(--line);padding:7px">CDSM Arts. 3 (research, no opt-out) &amp; 4 (general, opt-out allowed)</td><td style="border:1px solid var(--line);padding:7px">Handled via fair use case law</td></tr>
+      <tr><td style="border:1px solid var(--line);padding:7px"><strong>Duration</strong></td><td style="border:1px solid var(--line);padding:7px">70y p.m.a.</td><td style="border:1px solid var(--line);padding:7px">70y p.m.a. / 95y corporate</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ============== CHEAT SHEET MODE ============== -->
+<div class="panel" id="panel-cheatsheet">
+  <h2 style="margin-top:.4em">⚡ Final-Minute Cheat Sheet</h2>
+  <p style="color:var(--muted)">The 30 must-know facts. Read this 10 minutes before the exam.</p>
+
+  <h3>I. Copyright</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>Idea/Expression dichotomy</h4><p>Copyright protects <strong>expression</strong>, not ideas, procedures, methods, math (TRIPS Art. 9(2)).</p></div>
+    <div class="cheat-item"><h4>EU originality</h4><p><strong>Author's own intellectual creation</strong> = product of <strong>free &amp; creative choices</strong>. (<em>Infopaq</em>, <em>Painer</em>)</p></div>
+    <div class="cheat-item"><h4>Fixation</h4><p>Required in <strong>common law only</strong> (US, UK). Not required in civil law.</p></div>
+    <div class="cheat-item"><h4>Duration</h4><p>EU: <strong>70 years p.m.a.</strong> Berne minimum: 50 p.m.a.</p></div>
+    <div class="cheat-item"><h4>Inception</h4><p>Automatic upon expression. <strong>NO registration</strong> (Berne).</p></div>
+    <div class="cheat-item"><h4>Exhaustion</h4><p>First sale in EU exhausts distribution right. <em>UsedSoft</em>: download = sale. <em>Tom Kabinet</em>: e-books on demand = NOT sale.</p></div>
+  </div>
+
+  <h3>II. Patents</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>5 requirements</h4><p>Patentable subject-matter · novelty · inventive step · industrial application · sufficient disclosure</p></div>
+    <div class="cheat-item"><h4>Novelty (Art. 54 EPC)</h4><p>Not part of state of the art = anything made available to the public anywhere, anyhow, before filing. <strong>Absolute</strong>.</p></div>
+    <div class="cheat-item"><h4>Inventive step</h4><p>Not obvious to person skilled in the art. <strong>Problem-solution approach</strong> (EPO).</p></div>
+    <div class="cheat-item"><h4>Excluded "as such"</h4><p>Discoveries, math, business methods, <strong>computer programs</strong>, presentations of info (Art. 52(2) EPC).</p></div>
+    <div class="cheat-item"><h4>Duration</h4><p><strong>20 years from filing</strong>. Non-renewable.</p></div>
+    <div class="cheat-item"><h4>Patentability ≠ value</h4><p>Patentability does <strong>not</strong> depend on technological or economic value. Even absurd inventions can be patented.</p></div>
+  </div>
+
+  <h3>III. Software</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>Software = literary work</h4><p>Copyright protection via Software Directive 2009/24 (legal fiction).</p></div>
+    <div class="cheat-item"><h4>What's NOT protected</h4><p>Ideas, algorithms, programming languages, interfaces, <strong>functionality</strong> (<em>SAS v WPL</em>).</p></div>
+    <div class="cheat-item"><h4>Back-up copy</h4><p>ALLOWED (Art. 5(2)). Cannot be excluded by contract.</p></div>
+    <div class="cheat-item"><h4>Decompilation</h4><p>Allowed ONLY for <strong>interoperability</strong> (Art. 6). NOT to read whole source code.</p></div>
+    <div class="cheat-item"><h4>Black-box study</h4><p>ALLOWED (Art. 5(3)) — observe, study, test functioning to find ideas/principles.</p></div>
+    <div class="cheat-item"><h4>CII patent path</h4><p>EPO two-hurdle: (1) any technical means = eligible; (2) only technical features count for inventive step. Needs <strong>"further technical effect."</strong></p></div>
+  </div>
+
+  <h3>IV. Trade Secrets</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>3 requirements (TSD Art. 2)</h4><p>(1) Secret · (2) commercial value because secret · (3) reasonable steps to keep secret</p></div>
+    <div class="cheat-item"><h4>Lawful acquisition</h4><p>Independent discovery · <strong>reverse engineering</strong> · honest practices</p></div>
+    <div class="cheat-item"><h4>Unlawful acquisition</h4><p>Unauthorised access/copying · breach of confidentiality. Direct: no intent needed. Indirect: needs intent/negligence.</p></div>
+    <div class="cheat-item"><h4>Key contrast vs patent</h4><p>TS protects against unlawful acts only; patent is <em>erga omnes</em>. TS potentially perpetual; patent 20y.</p></div>
+  </div>
+
+  <h3>V. Databases</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>Definition (Art. 1(2))</h4><p>Collection of <strong>independent</strong> works/data, arranged <strong>systematically</strong>, <strong>individually accessible</strong>.</p></div>
+    <div class="cheat-item"><h4>Copyright (Art. 3)</h4><p>Original by <strong>selection OR arrangement</strong>. Protects structure, NOT data.</p></div>
+    <div class="cheat-item"><h4>Sui generis (Art. 7)</h4><p><strong>Substantial investment in obtaining, verification, or presentation</strong>. NOT in <em>creating</em> data (<em>BHB</em>).</p></div>
+    <div class="cheat-item"><h4>Sui generis term</h4><p>15 years. Any new substantial investment <strong>restarts</strong> the clock.</p></div>
+  </div>
+
+  <h3>VI. GDPR</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>Core principles (Art. 5)</h4><p>Lawful/fair/transparent · purpose limitation · data minimisation · accuracy · <strong>storage limitation</strong> · integrity/confidentiality · accountability</p></div>
+    <div class="cheat-item"><h4>Valid consent</h4><p>Yes/No checkboxes ✓. Pre-ticked ✗. Conditioning service ✗.</p></div>
+    <div class="cheat-item"><h4>Portability vs Rectification</h4><p>Portability: get a copy in machine-readable format. Rectification: correct inaccurate data.</p></div>
+    <div class="cheat-item"><h4>Territorial scope</h4><p>Applies if non-EU firm <strong>targets</strong> EU subjects (offers goods/services or monitors).</p></div>
+    <div class="cheat-item"><h4>Transfer mechanisms</h4><p><strong>SCCs</strong> = standardised contracts. <strong>BCRs</strong> = internal corporate-group rules. <strong>Adequacy</strong> = Commission decision.</p></div>
+    <div class="cheat-item"><h4>Sensitive data (Art. 9)</h4><p>Health, biometric, racial/ethnic, religious/political, union, sex life. Extra protection.</p></div>
+  </div>
+
+  <h3>VII. Data Law &amp; Competition</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>No data ownership</h4><p>EU has NO ownership right over data as such. Holder = "data holder," not "owner." De facto control only.</p></div>
+    <div class="cheat-item"><h4>5 EU data instruments</h4><p>GDPR · FFND Reg. · Open Data Dir. · DGA · Data Act</p></div>
+    <div class="cheat-item"><h4>HVDs</h4><p>Free of charge, <strong>machine-readable, via APIs</strong>.</p></div>
+    <div class="cheat-item"><h4>Data ≠ dominance</h4><p>Case-by-case. Relevant market = product/service, not data. Data can be a <strong>barrier to entry</strong>.</p></div>
+    <div class="cheat-item"><h4>Tacit algorithmic collusion</h4><p>Algorithms independently learn to collude — NO human agreement. Currently lawful.</p></div>
+    <div class="cheat-item"><h4>TDM exceptions (CDSM)</h4><p>Art. 3 (research, no opt-out) · Art. 4 (general, rights-holders <strong>can opt out</strong> via machine-readable means).</p></div>
+  </div>
+
+  <h3>VIII. AI &amp; Authorship</h3>
+  <div class="cheat-grid">
+    <div class="cheat-item"><h4>Can AI hold copyright?</h4><p>NO. Two issues: (1) <strong>designation</strong> (human authorship implied); (2) <strong>originality</strong> requires human creative choices.</p></div>
+    <div class="cheat-item"><h4>AI Act Art. 53 (GPAI)</h4><p>Tech docs · respect TDM opt-outs · publish detailed summary of training data.</p></div>
+  </div>
+
+  <div class="explanation" style="margin-top:24px;background:#e7f5ed;border-left-color:var(--accent)">
+    <strong>One-line answer formulas for the exam:</strong>
+    <ul>
+      <li>"Does X own the data?" → No. No ownership right exists in EU. X = data holder, de facto control. May qualify for DB right, trade secret, or be governed by GDPR.</li>
+      <li>"Can software be patented?" → Excluded "as such" but a CII is patentable if it makes a non-obvious technical contribution (further technical effect).</li>
+      <li>"Is this database protected?" → Define database. Then: copyright if original selection/arrangement (rare). Sui generis if substantial investment in obtaining/verification/presentation.</li>
+      <li>"GDPR rights for users?" → Access, rectification, erasure, portability, restriction, objection, automated decision-making (+ extra for sensitive data).</li>
+      <li>"Can the AI hold copyright?" → No. Human authorship implied; originality requires human creative choices.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<!-- ============== ARTICLES MODE ============== -->
+<div class="panel" id="panel-articles">
+<h2 style="margin-top:.4em">📜 Exam-Relevant Articles</h2>
+<p style="color:var(--muted)">Every article that has appeared or could appear. Organised by legal instrument. <span style="background:#fde;color:#c0392b;font-size:.8rem;font-weight:700;padding:2px 7px;border-radius:10px">RED</span> = exam favourite. <span style="background:#fff3cd;color:#856404;font-size:.8rem;font-weight:700;padding:2px 7px;border-radius:10px">GOLD</span> = frequently tested. <span style="background:#d4edda;color:#0f5c1f;font-size:.8rem;font-weight:700;padding:2px 7px;border-radius:10px">GREEN</span> = know the concept.</p>
+
+<style>
+.art-table{border-collapse:collapse;width:100%;margin:.8em 0 1.6em;font-size:.88rem}
+.art-table th{background:var(--box);border:1px solid var(--line);padding:8px 10px;text-align:left;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.art-table td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;line-height:1.45}
+.art-table tr:nth-child(even) td{background:#fafaf6}
+.art-num{font-weight:700;color:var(--accent);white-space:nowrap}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.badge-red{background:#fde;color:#c0392b}
+.badge-gold{background:#fff3cd;color:#856404}
+.badge-green{background:#d4edda;color:#0f5c1f}
+.inst-head{background:linear-gradient(90deg,var(--accent),#2a9d75);color:#fff;padding:10px 16px;border-radius:8px;margin:1.6em 0 .6em;font-size:1rem;font-weight:700}
+</style>
+
+<div class="inst-head">InfoSoc Directive — 2001/29/EC (Copyright Harmonisation)</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 2</td><td><strong>Reproduction right</strong></td><td>Exclusive right to authorise/prohibit any reproduction — direct or indirect, temporary or permanent, full or partial, literal or non-literal. Covers RAM caching, screen display, 2D↔3D reproduction. The broadest exclusive right.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 3</td><td><strong>Communication to public / making available</strong></td><td>Right to authorise/prohibit: any communication to public (broadcast, cable) + making available on-demand. Key test: "new public" (<em>Svensson</em>). Linking to freely available content = no new public = no infringement. Linking to unauthorised content with profit motive = infringement (<em>GS Media</em>).</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 4</td><td><strong>Distribution right + exhaustion</strong></td><td>Exclusive right to distribute originals and copies. Art. 4(2): once rightholder sells a physical copy in EU, distribution right for that copy is exhausted. EU-wide, not international. Extended to digital software by <em>UsedSoft</em>; NOT to e-books (<em>Tom Kabinet</em>).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5(1)</td><td><strong>Temporary copies exception</strong></td><td>Permitted if: temporary/transient, integral part of technical process, sole purpose to enable transmission or lawful use, no independent economic significance. 5 cumulative conditions — ALL must be met. Covers internet caching.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5(2)(b)</td><td><strong>Private copy exception</strong></td><td>Member States MAY allow private reproduction by natural persons for private use, provided rightholders receive fair compensation (usually via a levy on blank media/devices). Not mandatory.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 5(3)(a)</td><td><strong>Research / education</strong></td><td>Use for illustration for teaching or scientific research — to the extent justified by the non-commercial purpose. Quoted source must be indicated.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 5(5)</td><td><strong>Three-step test</strong></td><td>All exceptions must: (1) apply only in certain special cases; (2) not conflict with normal exploitation; (3) not unreasonably prejudice the legitimate interests of the rightholder. Imported from Berne Art. 9(2).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">Software Directive — 2009/24/EC (Computer Programs)</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 1</td><td><strong>Scope / idea-expression</strong></td><td>Computer programs protected as literary works. Ideas and principles underlying any element — including interfaces — are NOT protected. Only the expression is protected (source + object code + preparatory design material). Key case: <em>SAS v WPL</em> — functionality, programming language, data formats = not protected.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 4</td><td><strong>Restricted acts</strong></td><td>Author's exclusive rights: (a) reproduction; (b) translation, adaptation, arrangement (this right is explicitly in the Software Directive for code — not in InfoSoc for general works); (c) distribution + exhaustion on first sale; (d) rental. All require authorisation.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5(1)</td><td><strong>Lawful use</strong></td><td>Acts necessary for normal use (incl. error correction) by the lawful acquirer do not require authorisation — unless by contract. Cannot be excluded for normal use.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5(2)</td><td><strong>Back-up copy</strong></td><td>Lawful user may make a back-up copy if necessary. CANNOT be excluded or limited by contract. Classic MCQ trap: "not allowed" — back-up copy IS allowed and is contract-proof.</td><td><span class="badge badge-red">EXAM TRAP</span></td></tr>
+<tr><td class="art-num">Art. 5(3)</td><td><strong>Black-box analysis</strong></td><td>Lawful user may observe, study, and test the functioning to determine underlying ideas/principles — while performing normal use. No authorisation needed. Cannot be excluded by contract. Basis for <em>SAS v WPL</em> outcome.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 6</td><td><strong>Decompilation — interoperability only</strong></td><td>Decompilation allowed ONLY if: (a) performed by a licensed person; (b) info needed for interoperability with an independently created program; (c) info not previously readily available; (d) limited to parts needed; (e) not used for other purposes. NOT allowed to review the whole source code — the #1 MCQ trap in this area.</td><td><span class="badge badge-red">EXAM TRAP</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">Database Directive — 96/9/EC</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 1(2)</td><td><strong>Definition of database</strong></td><td>Database = collection of independent works/data/materials, arranged systematically or methodically, and individually accessible by electronic or other means. "Independent" is key: movie frames are not independent (<em>Fixtures Marketing</em>).</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 3</td><td><strong>Copyright in databases</strong></td><td>Protected by copyright if the selection or arrangement constitutes the author's own intellectual creation. No account taken of any other criteria — labour alone is not enough (<em>Football Dataco</em>). Standard/alphabetical arrangements = not original. Protects structure only, never the data inside.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 7</td><td><strong>Sui generis right</strong></td><td>Maker showing qualitatively/quantitatively substantial investment in obtaining, verifying, or presenting the contents gets the sui generis right. Protects against extraction and re-utilisation of a substantial part. Art. 7(5): repeated/systematic extraction of insubstantial parts = also prohibited if cumulative. <em>BHB</em>: investment in creating data ≠ investment in obtaining it (spin-off doctrine).</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 8</td><td><strong>Lawful user rights</strong></td><td>Lawful user of a publicly available database may extract/re-utilise insubstantial parts for any purpose. Contract term restricting this is VOID.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 9</td><td><strong>Exceptions to sui generis</strong></td><td>Member States may allow extraction for: private purposes (non-electronic); illustration for teaching/research (non-commercial); public security/admin purposes.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 10</td><td><strong>Term + renewal</strong></td><td>15 years from completion (or first public availability). Any substantial new investment restarts the clock. Potentially perpetual via renewal.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">Trade Secrets Directive — 2016/943/EC</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 2(1)</td><td><strong>Definition of trade secret</strong></td><td>Three cumulative conditions: (a) secret — not generally known/readily accessible; (b) commercial value because secret; (c) reasonable steps to keep it secret (NDAs, access controls, encryption). ALL three required. Loss of any one = no protection.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 3</td><td><strong>Lawful acquisition</strong></td><td>Always lawful: (a) independent creation; (b) reverse engineering (observation, study, disassembly of a lawfully obtained product); (c) exercise of workers' right to info; (d) honest commercial usage. Reverse engineering CANNOT be contractually prohibited.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 4</td><td><strong>Unlawful acquisition / use / disclosure</strong></td><td>Unlawful if obtained via: unauthorised access/copying; theft/bribery/deception; breach of NDA/confidentiality duty; any practice contrary to honest commercial practices. Also: use/disclosure of a TS acquired unlawfully, or in breach of a confidentiality agreement.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5</td><td><strong>Exceptions</strong></td><td>Protection does not apply when the act is for: (a) freedom of expression; (b) revealing misconduct / wrongdoing (whistleblowing); (c) workers' information/consultation. These override the trade secret right.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">GDPR — Regulation 2016/679</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 3</td><td><strong>Territorial scope</strong></td><td>Applies to processing by EU-established controllers/processors, AND to non-EU controllers if targeting EU data subjects (offering goods/services or monitoring their behaviour). Targeting signals: EU-language site, EUR pricing, EU shipping options.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 4</td><td><strong>Key definitions</strong></td><td>Personal data: any info relating to an identified/identifiable natural person. Processing: any operation on personal data. Controller: determines purposes and means. Processor: processes on behalf of controller. Consent: freely given, specific, informed, unambiguous indication by clear affirmative act.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 5</td><td><strong>Principles</strong></td><td>7 principles: (1) lawfulness/fairness/transparency; (2) purpose limitation; (3) data minimisation; (4) accuracy; (5) storage limitation — kept no longer than necessary (exam trap: indefinite storage violates this); (6) integrity and confidentiality; (7) accountability.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 6</td><td><strong>Lawful basis</strong></td><td>Processing lawful only if one of 6 bases applies: (a) consent; (b) contract; (c) legal obligation; (d) vital interests; (e) public task; (f) legitimate interests (subject to balancing test — cannot override data subject's fundamental interests).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 7</td><td><strong>Conditions for consent</strong></td><td>Freely given (no bundling with service), specific, informed, unambiguous affirmative act. Pre-ticked boxes = invalid. Conditioning service on consent = not freely given = invalid. As easy to withdraw as to give.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 9</td><td><strong>Special category (sensitive) data</strong></td><td>Processing prohibited unless specific condition met. Categories: racial/ethnic origin, political opinions, religious/philosophical beliefs, trade union membership, genetic data, biometric data for ID, health data, sex life/sexual orientation. Health data (SleepWell scenario) triggers this.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 13–14</td><td><strong>Information obligations</strong></td><td>Controller must tell data subjects: identity, purposes + legal basis, recipients, retention period, data subject rights, right to withdraw consent, right to lodge complaint. Art. 13 = data collected directly; Art. 14 = collected indirectly.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 15</td><td><strong>Right of access</strong></td><td>Data subject can obtain: confirmation of processing + a copy of the data + supplementary info (purposes, categories, recipients, retention). Free of charge for first request.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 16</td><td><strong>Right to rectification</strong></td><td>Right to request controller to correct inaccurate personal data, or complete incomplete data. MCQ anchor: "updating medical records" = rectification.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 17</td><td><strong>Right to erasure (right to be forgotten)</strong></td><td>Request erasure if: data no longer necessary; consent withdrawn and no other basis; unlawfully processed; legal obligation requires it. Exceptions: freedom of expression, legal claims, scientific research. Case: <em>Google Spain</em> (CJEU 2014).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 18</td><td><strong>Right to restriction</strong></td><td>Data subject can request restriction of processing (stored but not used) while: contesting accuracy; processing unlawful but erasure refused; data needed for legal claim; objection pending.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 20</td><td><strong>Right to data portability</strong></td><td>Right to receive personal data in a structured, commonly used, machine-readable format and transmit it to another controller. Only covers data provided by the data subject + processed by automated means. Does NOT cover inferred/derived data. MCQ: "switching healthcare provider" → portability.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 21</td><td><strong>Right to object</strong></td><td>Data subject may object to processing based on legitimate interests (Art. 6(f)) or public task (Art. 6(e)), including profiling. Controller must stop unless compelling legitimate grounds. Absolute right for direct marketing objections.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 22</td><td><strong>Automated decision-making / profiling</strong></td><td>Right not to be subject to a decision based solely on automated processing that has legal or similarly significant effects. Exceptions: contract necessity, legal authorisation, explicit consent. Controller must implement safeguards (human review, right to contest).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 44–49</td><td><strong>International data transfers</strong></td><td>Transfer to third countries only if adequate protection ensured. Mechanisms: Art. 45 Adequacy Decision (Commission certifies — EU-US DPF 2023, Japan, UK); Art. 46 SCCs (standard contractual clauses — most common fallback); Art. 47 BCRs (binding corporate rules — intra-group only, need DPA approval); Art. 49 derogations (consent, vital interests, public register).</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 83</td><td><strong>Administrative fines</strong></td><td>Two tiers: up to €10M / 2% global turnover (lower tier — organisational violations); up to €20M / 4% global turnover (upper tier — core principles, data subject rights, international transfers, consent).</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">CDSM Directive — 2019/790 (Copyright in the Digital Single Market)</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 2(2)</td><td><strong>TDM definition</strong></td><td>Text and data mining = "any automated analytical technique aimed at analysing text and data in digital form in order to generate information such as patterns, trends and correlations." Broad definition — covers most AI training activities.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 3</td><td><strong>TDM — research organisations</strong></td><td>Research organisations and cultural heritage institutions may carry out TDM of lawfully accessed works for scientific research. Cannot be excluded by contract. No opt-out available to rightholders.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 4</td><td><strong>TDM — general exception</strong></td><td>Anyone (incl. commercial AI companies) may carry out TDM of lawfully accessible works UNLESS rightholders opted out in a machine-readable manner (robots.txt, metadata). Natural-language opt-out insufficient (<em>Kneschke v LAION</em> DE 2024). If opted out → need a licence.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 17</td><td><strong>Upload filters / platform liability</strong></td><td>Online content-sharing platforms are directly liable for user-uploaded infringing content unless: (a) made best efforts to obtain licence; (b) made best efforts to prevent availability of specific works after notice; (c) acted expeditiously to remove on notice + prevented re-upload. The "upload filter" provision.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 18–20</td><td><strong>Remuneration for creators</strong></td><td>Art. 18: appropriate and proportionate remuneration. Art. 19: transparency obligation (regular info on exploitation). Art. 20: contract adjustment — if remuneration proves disproportionately low, creator can claim more.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">European Patent Convention (EPC)</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 52(1)</td><td><strong>Patentable inventions</strong></td><td>European patents granted for inventions that are: new, involve an inventive step, and are susceptible of industrial application. All three required. Also requires sufficient disclosure (Art. 83).</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 52(2)–(3)</td><td><strong>Excluded subject matter</strong></td><td>NOT patentable as such: discoveries; scientific theories; mathematical methods; aesthetic creations; schemes/rules/methods for performing mental acts, playing games, doing business; computer programs; presentations of information. "As such" = a CII with further technical effect CAN be patented.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 54</td><td><strong>Novelty</strong></td><td>Invention is new if it does NOT form part of the state of the art (everything made publicly available before the filing date). Absolute novelty — no grace period in Europe (unlike US). MCQ: "An invention shall be considered new if…" → "it does not form part of the state of the art."</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 56</td><td><strong>Inventive step</strong></td><td>Non-obvious to a person skilled in the art (PSITA) at the filing date. EPO problem-solution approach: find closest prior art → identify objective technical problem → ask if PSITA would arrive at the invention. For CII patents, only technical features contribute to inventive step.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 57</td><td><strong>Industrial application</strong></td><td>Invention susceptible of industrial application (broadly interpreted). Patentability does NOT depend on the economic or technological value of the invention — a low-value but novel/inventive invention is still patentable.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 83</td><td><strong>Sufficient disclosure</strong></td><td>Application must disclose the invention clearly and completely enough for a PSITA to carry it out. Failure = ground for revocation. The quid pro quo for the monopoly: you give away the how, you get 20 years.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 84</td><td><strong>Claims</strong></td><td>Claims define the scope of protection. Must be clear, concise, and supported by the description. Only claimed subject matter is protected.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">TFEU — Competition Law</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 101</td><td><strong>Anti-competitive agreements</strong></td><td>Prohibits agreements, decisions by associations, and concerted practices between undertakings that have as their object or effect the prevention/restriction/distortion of competition. Includes price-fixing (horizontal), market sharing, bid rigging. Art. 101(3) exemption if efficiency gains pass to consumers. Tacit parallel conduct ≠ concerted practice — no agreement, no violation.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Art. 102</td><td><strong>Abuse of dominant position</strong></td><td>Prohibited if: (a) dominant in the relevant market AND (b) abuses that dominance. Dominance = ability to act independently of competitors and customers (high market share, barriers to entry). Data can reinforce dominance but does NOT automatically confer it — always case-by-case, defined by product/service market not the data itself. Abuse: excessive pricing, predatory pricing, refusal to deal, tying.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">Open Data Directive — 2019/1024 / Data Act — 2023/2854 / DGA — 2022/868</div>
+<table class="art-table">
+<thead><tr><th style="width:130px">Instrument + Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Open Data Dir.<br>Art. 14</td><td><strong>High-Value Datasets (HVDs)</strong></td><td>Must be: (1) provided free of charge; (2) in machine-readable formats; (3) accessible via APIs. 6 thematic categories: geospatial, earth observation/environment, meteorological, statistics, mobility, companies &amp; company ownership. MCQ: "characterised by" = these 3 requirements.</td><td><span class="badge badge-red">EXAM FAVE</span></td></tr>
+<tr><td class="art-num">Data Act<br>Art. 4</td><td><strong>IoT data access right</strong></td><td>Users of connected products (IoT) have a right to access co-generated data and share it with third parties on FRAND terms. Breaks manufacturer data lock-in. Personal data components subject to GDPR.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Data Act<br>Recital 15</td><td><strong>Inferred data excluded</strong></td><td>Inferred and derived data is explicitly excluded from the Data Act access right. Only raw/provided/observed data is covered. The firm's AI-generated output (credit scores, health risk) stays with the company.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">DGA<br>Ch. III</td><td><strong>Data intermediaries</strong></td><td>Neutral third-party data-sharing services. Must not use data for own purposes; must act in interests of data subjects/holders. No exclusivity. Requires notification to competent authority.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">DGA<br>Ch. IV</td><td><strong>Data altruism</strong></td><td>Voluntary donation of data for general-interest purposes (public health, climate change, social science). Must be free of charge. Organisations can register as "recognised data altruism organisation."</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+</tbody>
+</table>
+
+<div class="inst-head">Berne Convention (1886 / Paris Act 1971)</div>
+<table class="art-table">
+<thead><tr><th style="width:90px">Article</th><th style="width:160px">Name</th><th>Key Rule</th><th style="width:120px">Exam Weight</th></tr></thead>
+<tbody>
+<tr><td class="art-num">Art. 2</td><td><strong>Protected works / fixation</strong></td><td>Literary and artistic works protected. Member states MAY require fixation as a condition for protection — this is why civil law countries typically do not require it, while common law countries do.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 5</td><td><strong>National treatment + no formalities</strong></td><td>Authors enjoy the same rights in other member states as nationals. No formalities (no registration, no deposit) required for protection. Automatic — the foundation of EU copyright law.</td><td><span class="badge badge-green">KNOW IT</span></td></tr>
+<tr><td class="art-num">Art. 6<em>bis</em></td><td><strong>Moral rights</strong></td><td>Paternity right (claim authorship) + integrity right (object to derogatory treatment prejudicial to honour/reputation). Independent of economic rights — survive transfer. Strong in civil law countries; weak in common law.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+<tr><td class="art-num">Art. 9(2)</td><td><strong>Three-step test (origin)</strong></td><td>Members may permit reproduction in certain special cases, provided it does not conflict with normal exploitation and does not unreasonably prejudice the rightholder's legitimate interests. Origin of the three-step test reproduced in InfoSoc Art. 5(5), TRIPs Art. 13, CDSM.</td><td><span class="badge badge-gold">HIGH</span></td></tr>
+</tbody>
+</table>
+
+<div class="explanation" style="background:#e7f5ed;border-left-color:var(--accent);margin-top:24px">
+  <strong>Quick "which article?" cheat:</strong>
+  <ul style="column-count:2;column-gap:30px">
+    <li>Copying/reproducing → <strong>InfoSoc Art. 2</strong></li>
+    <li>Streaming / posting online → <strong>InfoSoc Art. 3</strong></li>
+    <li>Selling copies / resale exhaustion → <strong>InfoSoc Art. 4</strong></li>
+    <li>Back-up copy of software → <strong>Software Dir. Art. 5(2)</strong></li>
+    <li>Black-box analysis of software → <strong>Software Dir. Art. 5(3)</strong></li>
+    <li>Decompilation for interop → <strong>Software Dir. Art. 6</strong></li>
+    <li>Database structure copyrightable? → <strong>DB Dir. Art. 3</strong></li>
+    <li>Database sui generis? → <strong>DB Dir. Art. 7</strong></li>
+    <li>Trade secret definition → <strong>TSD Art. 2</strong></li>
+    <li>Reverse engineering lawful? → <strong>TSD Art. 3</strong></li>
+    <li>GDPR territorial scope → <strong>GDPR Art. 3</strong></li>
+    <li>GDPR principles → <strong>GDPR Art. 5</strong></li>
+    <li>GDPR lawful basis → <strong>GDPR Art. 6</strong></li>
+    <li>Sensitive/health data → <strong>GDPR Art. 9</strong></li>
+    <li>Data portability → <strong>GDPR Art. 20</strong></li>
+    <li>Automated decisions → <strong>GDPR Art. 22</strong></li>
+    <li>International transfers → <strong>GDPR Arts. 44–49</strong></li>
+    <li>TDM research (no opt-out) → <strong>CDSM Art. 3</strong></li>
+    <li>TDM general (opt-out allowed) → <strong>CDSM Art. 4</strong></li>
+    <li>Software patentable? → <strong>EPC Art. 52</strong></li>
+    <li>Novelty → <strong>EPC Art. 54</strong></li>
+    <li>Inventive step → <strong>EPC Art. 56</strong></li>
+    <li>Cartel / price-fixing → <strong>TFEU Art. 101</strong></li>
+    <li>Abuse of dominance → <strong>TFEU Art. 102</strong></li>
+    <li>High-Value Datasets → <strong>Open Data Dir. Art. 14</strong></li>
+    <li>IoT data access → <strong>Data Act Art. 4</strong></li>
+    <li>Moral rights → <strong>Berne Art. 6bis</strong></li>
+    <li>Three-step test origin → <strong>Berne Art. 9(2)</strong></li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+/* ================= DATA ================= */
+const QUIZ_DATA = {
+  A: [
+    {q:"What is a key element that distinguishes trade secrets from other forms of intellectual property?",
+     opts:["Trade secrets must be registered with a government agency.","Trade secret protection is conditional upon the secrecy of the information.","Trade secrets require public disclosure to be valid."],
+     correct:1,
+     exp:"<strong>Trade secrets are unique among IP rights because they exist ONLY as long as the information remains secret.</strong> No registration is needed (unlike patents). No publication is required (in fact, publication DESTROYS the protection). One leak ends the protection forever. This is exactly why the TSD Art. 2 requires (1) secrecy, (2) commercial value because secret, (3) reasonable steps."},
+    {q:"What are standard contractual clauses?",
+     opts:["Internal rules adopted by a group of companies, which set out their global policy for transfers of personal data.","A set of standardised contracts enabling data exporters to provide appropriate safeguards.","Restrictions on the exercise of data subjects' rights."],
+     correct:1,
+     exp:"<strong>SCCs are Commission-approved contract templates</strong> ensuring 'appropriate safeguards' for transfers to third countries (Art. 46 GDPR). Option (a) describes <strong>BCRs (Binding Corporate Rules)</strong> — a common trap on this question. Option (c) is wrong because SCCs <em>preserve</em> data subject rights, they don't restrict them."},
+    {q:"Does the ownership by a firm of a large amount of data confer dominance?",
+     opts:["Yes, always and automatically.","It depends — data can reinforce dominance working as a barrier to entry. Case-by-case analysis is always needed.","No, because data is always substitutable and replicable."],
+     correct:1,
+     exp:"<strong>Dominance is never automatic from data holdings alone.</strong> You must (1) define the relevant market — which is the product/service the firm sells, NOT 'the market for data'; (2) look at market shares; (3) assess barriers to entry. Data CAN reinforce dominance (e.g. two-sided platforms: more data → better service → more users → more data) but only as one factor in the analysis."},
+    {q:"Which of the following acts is generally NOT allowed on proprietary software under the EU Software Directive?",
+     opts:["Decompilation to achieve interoperability with an independently created software.","Decompilation to review the whole source code of the software.","Observe, study or test the functioning of someone else's software."],
+     correct:1,
+     exp:"<strong>Decompilation is allowed ONLY for interoperability (Art. 6) — never to read the whole source code.</strong> The Software Directive has 4 permitted acts: (a) reproduction necessary for lawful use (Art. 5(1)), (b) back-up copy (Art. 5(2)), (c) black-box study (Art. 5(3)), (d) narrow decompilation for interoperability (Art. 6). Reading whole source code falls outside all of these."},
+    {q:"\"While a database can be a subject of copyright protection, its data can never by itself be protected under copyright law.\"",
+     opts:["True.","False.","True, only for non-personal data."],
+     correct:0,
+     exp:"<strong>TRUE.</strong> Database copyright (Art. 3) protects only the original <em>selection or arrangement</em> = the STRUCTURE. The individual data points inside (facts, numbers, names) are not original expression — they're just facts. This is why the <strong>sui generis right</strong> (Art. 7) was created — to fill the gap for substantial investment in obtaining/verifying/presenting data."},
+    {q:"Upon changing healthcare provider you need a copy of your medical history. Which right under the GDPR can you exercise?",
+     opts:["Right of erasure.","Right of rectification.","Right to data portability."],
+     correct:2,
+     exp:"<strong>Data portability (Art. 20)</strong> = right to receive your personal data in a structured, commonly used, <strong>machine-readable</strong> format AND transmit it to another controller. Designed exactly for situations like switching providers. Erasure = deletion (you'd LOSE the data). Rectification = correcting inaccurate data."},
+    {q:"Which one is a requirement for copyright protection in common law countries but NOT in civil law countries?",
+     opts:["Originality.","Fixation.","Registration."],
+     correct:1,
+     exp:"<strong>Fixation</strong> = the work must be embodied in a tangible medium (paper, recording, file). Required in US (Title 17) and UK. Civil law systems (France, Italy, Germany) protect expression from the moment of creation, even before fixation. Originality is required in BOTH systems (with different standards). Registration is required in NEITHER (Berne — automatic protection)."},
+    {q:"Under GDPR, the following are legitimate expressions of consent on an online page:",
+     opts:["Pre-ticked checkboxes.","Service's availability is conditioned to consent.","Yes/No checkboxes."],
+     correct:2,
+     exp:"<strong>Consent must be freely given, specific, informed, unambiguous, by a clear AFFIRMATIVE ACT.</strong> Pre-ticked = no affirmative act (you have to UN-tick = not active). Conditioning service availability = not freely given (effectively coerced). Yes/No checkboxes = active opt-in = valid."},
+    {q:"The reason for the granting of the database sui generis right is:",
+     opts:["The original selection of the content.","The substantial investment in the obtaining, verification, or presentation of the content.","The original arrangement of the content."],
+     correct:1,
+     exp:"<strong>Sui generis is for INVESTMENT, not creativity.</strong> Options (a) and (c) are the reasons for database COPYRIGHT (Art. 3). Sui generis (Art. 7) was created precisely for databases that lack original selection/arrangement but cost a lot to compile (e.g. phone directories, sports fixtures). The investment must be in <em>obtaining</em> data, not <em>creating</em> it (<em>BHB</em>)."},
+    {q:"Under copyright law…",
+     opts:["The expression of the idea is protected, but not the idea itself.","Both the idea and the expression are protected.","The idea is protected in civil law countries but not in common law countries."],
+     correct:0,
+     exp:"<strong>THE foundational principle of copyright (TRIPS Art. 9(2)).</strong> Without it, copyright would freeze innovation — you couldn't write a love story because someone already wrote one. Both common law and civil law agree on this. Ideas are free; expression is protected. (This is also why software functionality isn't protected — <em>SAS v WPL</em>.)"},
+    {q:"Which one of the following statements about patentability is TRUE?",
+     opts:["Sufficient disclosure is not one of the requirements for patentability.","Patentability does not depend on the technological or economic value of the invention.","Patentability does not depend on the novelty of the invention."],
+     correct:1,
+     exp:"<strong>Even absurd or worthless inventions can be patented</strong> if they meet the 5 requirements. The economic/technological value of the invention is irrelevant to patentability — that's a market question, not a legal one. Sufficient disclosure IS required (enablement). Novelty IS required (Art. 54 EPC). Only (b) is true."},
+    {q:"Antitrust law does NOT condemn:",
+     opts:["Price-fixing.","Dominance (abuse of dominance).","Horizontal coordination."],
+     correct:2,
+     exp:"<strong>This is a tricky one.</strong> Antitrust condemns: (1) <strong>price-fixing</strong> (explicit agreement, Art. 101 TFEU); (2) <strong>abuse of dominance</strong> (Art. 102). It does NOT condemn mere <strong>horizontal coordination</strong>/parallel/interdependent pricing — that's tacit, lawful behaviour. Same logic applies to algorithmic tacit collusion (currently lawful)."},
+    {q:"Which of the following is NOT one of the main principles of personal data processing under the GDPR?",
+     opts:["Personal data must be stored indefinitely for future use.","Processing must be lawful, fair, and transparent.","Data must be limited to what is necessary (data minimization).","Personal data must be accurate and up to date."],
+     correct:0,
+     exp:"<strong>Indefinite storage violates the storage limitation principle (Art. 5(1)(e))</strong> — data must not be kept longer than necessary for the purpose. The 7 GDPR principles: lawful/fair/transparent · purpose limitation · data minimisation · accuracy · storage limitation · integrity/confidentiality · accountability."},
+    {q:"Which scenario would trigger the application of the GDPR for a company NOT established in the EU?",
+     opts:["A Canadian retailer that collects anonymized browsing statistics without targeting EU customers specifically.","A US-based streaming platform offering a free trial in multiple languages including Italian and German, with prices in euros and shipping options to EU countries.","A Brazilian software developer whose app is globally available with no EU localization.","A Singaporean firm processing only aggregated datasets with no individual identifiers."],
+     correct:1,
+     exp:"<strong>GDPR Art. 3(2)(a) extraterritorial scope:</strong> applies when a non-EU firm <strong>targets</strong> EU data subjects (offers goods/services or monitors behavior). EU languages + EUR pricing + EU shipping = unmistakable targeting. Canadian retailer (anonymized + no targeting) = no GDPR. Brazilian app merely available globally = no targeting. Singapore aggregated/anonymized = not personal data."},
+  ],
+  B: [
+    {q:"Which of the following has NEVER been an established standard in examining \"originality\" in copyright protection?",
+     opts:["Sweat of the brow","Likelihood of confusion from consumer's standpoint","Skill, labor and judgment","Intellectual contribution"],
+     correct:1,
+     exp:"<strong>'Likelihood of confusion from consumer's standpoint' is the TRADEMARK INFRINGEMENT test — never used for copyright originality.</strong> The other three are real (historic) originality standards: sweat of the brow (UK historic, rejected in US by <em>Feist</em>), skill/labor/judgment (UK), intellectual contribution (civil law). The current EU standard is 'author's own intellectual creation.'"},
+    {q:"An invention shall be considered \"new\" if…",
+     opts:["It is not obvious to a person skilled in the art.","It is susceptible to industrial application.","It is disclosed in a manner sufficiently clear to be carried out by a person skilled in the art.","It does not form part of the state of the art."],
+     correct:3,
+     exp:"<strong>Novelty (Art. 54 EPC) = not part of the state of the art</strong> (everything made available to the public anywhere, anyhow, before filing). 'Not obvious to skilled person' = INVENTIVE STEP (Art. 56). 'Industrial application' = Art. 57. 'Sufficient disclosure' = formal/enablement requirement. Don't confuse novelty with inventive step — they're separate."},
+    {q:"Under the GDPR the \"right of rectification\" is:",
+     opts:["The right of the data subject to request the controller to modify, correct or update the data concerning him/her.","The right of the data subject to obtain confirmation as to whether or not personal data concerning him/her are being processed.","The right of the data subject to obtain his/her personal data in a format that makes it easier to reuse the information in another context.","None of the above."],
+     correct:0,
+     exp:"<strong>Rectification (Art. 16) = correcting INACCURATE or incomplete data.</strong> Option (b) = right of ACCESS (Art. 15) — confirmation of processing. Option (c) = right to PORTABILITY (Art. 20) — machine-readable copy. All three are distinct rights. Watch the wording carefully."},
+    {q:"Which of the following acts is generally NOT allowed on proprietary software under the EU Software Directive?",
+     opts:["Decompilation to achieve interoperability with an independently created software.","Making a back-up copy of the software.","Decompilation to review the whole source code of the software.","Observe, study or test the functioning of someone else's software."],
+     correct:2,
+     exp:"<strong>⚠ TRAP QUESTION.</strong> Many students wrongly pick 'back-up copy' as NOT allowed. <strong>Back-up copy IS allowed (Art. 5(2)) — it cannot even be prevented by contract.</strong> The act that's NOT allowed = decompilation to review the WHOLE source code. Decompilation is permitted ONLY for interoperability (Art. 6, narrow). Black-box study/test is permitted (Art. 5(3))."},
+    {q:"The reason for the granting of the database sui generis right is:",
+     opts:["The original selection of content.","The original arrangements of content.","The pure quality of the data selected.","None of the above."],
+     correct:3,
+     exp:"<strong>⚠ TRAP. The real answer (substantial investment in obtaining/verification/presentation) is NOT listed.</strong> So 'None of the above' is correct. Original selection and arrangement are the reasons for database COPYRIGHT (Art. 3), not sui generis (Art. 7). 'Pure quality of data' is meaningless legally."},
+    {q:"What is a key element that distinguishes trade secrets from other forms of intellectual property?",
+     opts:["Trade secrets must be registered with a government agency.","Trade secret protection is conditional upon the secrecy of the information.","Trade secrets have a finite statutory duration of protection.","Trade secrets require public disclosure to be valid."],
+     correct:1,
+     exp:"<strong>Trade secrets exist only as long as the information remains secret.</strong> No registration (a), no finite statutory duration (c) — they are POTENTIALLY PERPETUAL (Coca-Cola formula has been a trade secret since 1886). And public disclosure destroys them (d). Only secrecy makes them unique."},
+    {q:"According to the 2019 Open Data Directive, what characterises High-Value Datasets (HVDs)?",
+     opts:["They must be available for reuse only by academic researchers.","They include financial records of private individuals.","They must be provided free of charge, in machine-readable formats, via APIs.","They are subject to exclusive licensing agreements for commercial use."],
+     correct:2,
+     exp:"<strong>HVDs = free of charge + machine-readable + via APIs.</strong> The Open Data Directive lists 6 categories (geospatial, statistics, meteorological, environmental, mobility, companies). The whole point is OPEN access — for everyone, not just academics. Personal data of individuals is NOT included. Exclusive licensing is the OPPOSITE of open data."},
+    {q:"Which of the following is NOT one of the key principles outlined in the 2018 Guidance for data licensing agreements?",
+     opts:["Transparency about who can access the data and for what purposes.","Guaranteeing unlimited sub-licensing rights for all users.","Respect for commercial interests and undistorted competition.","Enabling data portability and minimizing data lock-in."],
+     correct:1,
+     exp:"<strong>'Unlimited sub-licensing' is anti-competitive and would create data lock-in chaos.</strong> The 4 real principles from the 2018 Communication on data sharing: (1) transparency · (2) shared value creation · (3) respect for commercial interests &amp; undistorted competition · (4) minimising data lock-in. Unlimited sub-licensing is the opposite of (4)."},
+    {q:"What is the primary reason why holding large amounts of data does not automatically indicate dominance under competition law?",
+     opts:["Data is not a valuable business asset in digital markets.","Firms are prohibited from collecting large datasets.","The relevant market is determined by the product or service, not the data itself.","All data must be publicly shared under EU law."],
+     correct:2,
+     exp:"<strong>Competition law analyses dominance in the relevant PRODUCT/SERVICE market</strong> (e.g. pizza delivery), not in a hypothetical 'market for data.' Even if a firm holds tons of consumer-taste data, the question is whether it's dominant in pizza delivery. Data can REINFORCE dominance as a barrier to entry, but it's not automatically dominance-conferring."},
+    {q:"Which of the following best describes algorithmic tacit collusion?",
+     opts:["Algorithms independently adapt to each other's pricing strategies, achieving a collusive outcome without human agreement.","A situation where companies explicitly agree to fix prices using algorithms.","A company independently changes its prices based on internal marketing strategy.","A public announcement of pricing strategies to mislead competitors."],
+     correct:0,
+     exp:"<strong>Tacit = no agreement.</strong> The algorithms LEARN to collude by observing/reacting to each other. Currently considered LAWFUL (same treatment as human tacit collusion). Option (b) = explicit collusion (<em>Topkins</em> US case — illegal). Option (c) = unilateral pricing (not collusion). Option (d) = signaling (potentially problematic but not 'tacit collusion')."},
+    {q:"Which of the following is NOT one of the main principles of personal data processing under the GDPR?",
+     opts:["Personal data must be stored indefinitely for future use.","Processing must be lawful, fair, and transparent.","Data must be limited to what is necessary (data minimization).","Personal data must be accurate and up to date."],
+     correct:0,
+     exp:"<strong>'Indefinite storage' violates the storage limitation principle.</strong> GDPR Art. 5(1)(e) requires data to be kept no longer than necessary. The other 3 options are all real principles. (Same Q as Exam A Q13.)"},
+    {q:"Which of the following scenarios would trigger the application of the GDPR for a company NOT established in the EU?",
+     opts:["A Canadian retailer that collects anonymized browsing statistics without targeting EU customers.","A US-based streaming platform offering a free trial in multiple languages including Italian and German, with prices in euros and shipping options to EU countries.","A Brazilian software developer whose app is available globally but has no EU localization.","A Singaporean firm processing only aggregated datasets with no individual identifiers, related to EU web traffic."],
+     correct:1,
+     exp:"<strong>Targeting = trigger.</strong> The US streaming case has every signal of targeting: EU languages, EUR pricing, EU shipping. That activates GDPR Art. 3(2)(a). The others either lack personal data (Singapore, Canadian aggregated stats) or lack targeting (Brazilian app merely accessible)."},
+  ],
+  EXTRA: [
+    {q:"Which CJEU case established that even an 11-word extract can qualify as an 'author's own intellectual creation' for copyright purposes?",
+     opts:["Painer (C-145/10)","Infopaq (C-5/08)","SAS v WPL (C-406/10)","Renckhoff (C-161/17)"],
+     correct:1,
+     exp:"<strong>Infopaq (C-5/08)</strong> set the EU originality standard: 'author's own intellectual creation.' Even an 11-word extract can qualify if it reflects the author's free and creative choices. <em>Painer</em> confirmed it for portrait photos. <em>SAS</em> = software functionality not protected. <em>Renckhoff</em> = new public for re-posting."},
+    {q:"In Druet v Cattelan (FR 2024), the French court ruled that the conceptual artist is the sole author even when another physically made the sculptures. What principle does this confirm?",
+     opts:["Authorship requires physical creation.","Authorship belongs to whoever owns the materials.","Authorship requires control of the overall creative process, not the entirety of it.","Authorship requires registration."],
+     correct:2,
+     exp:"<strong>Authorship = control of the creative process, even if not the physical execution.</strong> This is critical for understanding how AI prompts could ground authorship — what matters is creative control, not the manual labor. Cattelan conceived; assistants executed. He was the sole author."},
+    {q:"Under the EPO two-hurdle methodology for software patents, which of the following qualifies as a 'further technical effect'?",
+     opts:["Improved auction pricing algorithm","Better loyalty discount scheme","Removing noise from an image","Faster spellchecker"],
+     correct:2,
+     exp:"<strong>Removing noise from an image = clear further technical effect.</strong> Auction methods (<em>HITACHI</em>), loyalty schemes, and (better) spellcheckers are NON-technical — they're business or linguistic improvements. Further technical effect = beyond normal physical interactions between program and computer (e.g. controlling industrial process, improving internal computer function, battery saving)."},
+    {q:"A user lawfully buys software and wants to study it to figure out how the algorithm works. They observe inputs/outputs without accessing source code. Is this allowed?",
+     opts:["No — any analysis requires the rightholder's permission.","Yes — black-box analysis (Art. 5(3) Software Directive) allows observe/study/test to determine underlying ideas/principles.","Only if it's for educational use.","Only with a back-up copy in hand."],
+     correct:1,
+     exp:"<strong>Art. 5(3) Software Directive — 'black-box analysis' is fully permitted.</strong> The lawful user can observe, study, test the functioning to determine the underlying ideas and principles. No authorisation needed. Ideas aren't protected by copyright anyway. This is how <em>SAS v WPL</em> ruled — copying functionality after observation isn't infringement."},
+    {q:"In the British Horseracing Board case (C-203/02), the CJEU held that 'created data' is NOT protected by the sui generis right. Why?",
+     opts:["Because all data is in the public domain.","Because the investment must be in OBTAINING existing data, not in CREATING the data itself.","Because horseracing is exempt from IP law.","Because the data was less than 15 years old."],
+     correct:1,
+     exp:"<strong>The 'spin-off doctrine.'</strong> Sui generis protects investment in obtaining/verifying/presenting <em>existing</em> data — not the investment in CREATING the data as a byproduct of another activity (here: organizing races created the data). Only AFTER you've created data, if you make a SUBSEQUENT substantial investment in collecting/verifying/presenting, can you get sui generis."},
+    {q:"A US-based shadow library used pirated books to train an AI model. The court (Bartz v Anthropic, 2025) found:",
+     opts:["Training on books is always fair use, regardless of source.","Training is in principle transformative, but the source matters — pirated 'shadow libraries' are problematic.","Training is never fair use.","AI training falls outside copyright entirely."],
+     correct:1,
+     exp:"<em>Bartz v Anthropic</em> — training on books was found 'in principle transformative,' but the use of pirated shadow libraries created additional infringement concerns. Compare to <em>Authors v Meta (Kadrey)</em>: training transformative regardless of source. Compare to <em>Thomson Reuters v ROSS</em>: training on a PROPRIETARY DB = NOT fair use → infringement (commercial, market harm)."},
+    {q:"Under the CDSM Directive's TDM exceptions, which Art. CAN be contractually overridden by rights-holders?",
+     opts:["Art. 3 (research organisations)","Art. 4 (general TDM)","Both can be overridden","Neither can be overridden"],
+     correct:1,
+     exp:"<strong>Art. 4 has an opt-out mechanism</strong> (rights-holders can reserve via machine-readable means like robots.txt). <strong>Art. 3 (research orgs &amp; cultural heritage) CANNOT be overridden by contract</strong> — it's mandatory. <em>Kneschke v LAION</em> (DE 2024) confirmed: opt-outs in natural language fail; must be machine-readable."},
+    {q:"Under GDPR Art. 9, which is NOT a 'special category' (sensitive) data?",
+     opts:["Health data","Religious beliefs","Email address","Biometric data"],
+     correct:2,
+     exp:"<strong>Email address is regular personal data, NOT sensitive.</strong> Art. 9 special categories: racial/ethnic origin · political opinions · religious/philosophical beliefs · trade union membership · genetic/biometric data · health data · sex life or sexual orientation. Sensitive data needs explicit consent or another Art. 9(2) basis."},
+    {q:"The EU Data Act (2023/2854) gives the USER of a connected IoT device a right to:",
+     opts:["Own the device's data outright.","Access co-generated IoT data and share it with third parties on FRAND terms.","Force the manufacturer to delete all data.","Exclude the manufacturer from any data access."],
+     correct:1,
+     exp:"<strong>The Data Act breaks manufacturer data lock-in.</strong> Users (e.g. car owners) can access the data their connected device generates AND have it shared with third parties (repair shops, insurers, analytics start-ups) on Fair Reasonable And Non-Discriminatory terms. The user doesn't 'own' the data (no ownership right exists). The manufacturer doesn't lose access either."},
+    {q:"A French painter discovers her work was reposted on a different website without permission, even though it was originally freely accessible. CJEU ruling in Renckhoff (C-161/17)?",
+     opts:["No infringement — once freely available, anyone can repost.","Infringement — reposting = communication to a NEW public.","Infringement only if commercial use.","Infringement only if the new site is in a different country."],
+     correct:1,
+     exp:"<strong><em>Renckhoff</em> established the 'new public' doctrine.</strong> Reposting on a different website is a fresh act of communication to a public the author did not initially authorize — infringement, regardless of whether the work was freely accessible before. This is core for InfoSoc Art. 3 (communication to the public)."},
+    {q:"Which case ruled that the FUNCTIONALITY of a computer program, programming languages, and data file formats are NOT protected by copyright?",
+     opts:["UsedSoft (C-128/11)","SAS Institute v WPL (C-406/10)","Football Dataco (C-604/10)","Renckhoff (C-161/17)"],
+     correct:1,
+     exp:"<strong><em>SAS v WPL</em> (CJEU 2012) is the foundational case for software functionality.</strong> A licensee can study/observe/test a program and replicate its functionality in a NEW program without infringing, provided they don't copy the source code or expression. Copyright protects expression, not functions/ideas. This is the software-law application of the idea/expression dichotomy."},
+    {q:"In the inference economy, GDPR's right to data portability (Art. 20) covers:",
+     opts:["All personal data including inferred data.","Provided and observed data only — NOT inferred/derived data.","Only data explicitly provided by the user.","Only data that the controller is willing to share."],
+     correct:1,
+     exp:"<strong>Critical regulatory gap.</strong> WP29 guidance: portability covers PROVIDED (user-input) and OBSERVED (behavior) data, NOT INFERRED data (credit scores, profiles, classifications). The Data Act explicitly excludes inferred data too (Recital 15). So while GDPR APPLIES to inferences, it doesn't effectively GOVERN their production/monetisation."},
+    {q:"A company uses an algorithm to coordinate prices with competitors via Amazon. The algorithm was DESIGNED to fix prices. Under Topkins (US 2015):",
+     opts:["No liability — algorithms can't form 'intent.'","Guilty under Sherman §1 — algorithmic explicit collusion is unlawful; designer can be liable as facilitator.","Only the designer is liable, not the firms.","Lawful — only humans can violate antitrust law."],
+     correct:1,
+     exp:"<strong><em>Topkins</em> = the first algorithmic explicit collusion case.</strong> Poster sellers on Amazon used a pricing algorithm to implement an agreed price-fixing scheme. Guilty under Sherman Act §1 (= Art. 101 TFEU). The algorithm is a TOOL of collusion; the designer can be liable as facilitator. This is DIFFERENT from algorithmic TACIT collusion (no agreement) which is currently lawful."},
+    {q:"Under the AI Act 2024 (Art. 53), providers of General Purpose AI models must:",
+     opts:["Open-source all their model weights.","Maintain technical documentation, respect TDM opt-outs, and publish a sufficiently detailed public summary of training data.","Compensate every author whose work was used.","Stop training on copyrighted material entirely."],
+     correct:1,
+     exp:"<strong>AI Act Art. 53 (GPAI provider obligations):</strong> (1) keep technical documentation; (2) comply with EU copyright law and respect TDM opt-outs; (3) publish a sufficiently detailed public summary of training data (Recital 107 — narrative, comprehensive but not technically exhaustive, allowing rights-holders to enforce). Plus a Code of Practice with copyright chapter."},
+    {q:"In the SafeBrake scenario, the system uses sensors + software to adjust braking fluid based on road conditions. Why is it patentable despite Art. 52 EPC excluding programs 'as such'?",
+     opts:["Because it's safety-critical.","Because it's a Computer-Implemented Invention (CII) using technical means (sensors, hardware) — passes the EPO low patent-eligibility hurdle, and the technical features provide a non-obvious contribution.","Because it's sold only in Europe.","Because the manufacturer wants a patent."],
+     correct:1,
+     exp:"<strong>The CII path:</strong> EPO two-hurdle test — (1) does the claim recite any technical means? Sensors + hardware = yes, eligibility passed. (2) For inventive step, only TECHNICAL features count. If novel and inventive over prior art and it solves a technical problem (preventing skidding via real-time fluid adjustment), it's patentable. The 'as such' exclusion (Art. 52(3)) is narrow."},
+  ],
+};
+
+/* Trap questions = subset where students commonly get tricked */
+QUIZ_DATA.TRAPS = [
+  QUIZ_DATA.B[3],  // Software back-up trap
+  QUIZ_DATA.B[4],  // None-of-above sui generis trap
+  QUIZ_DATA.A[1],  // SCCs vs BCRs
+  QUIZ_DATA.A[11], // Antitrust horizontal coordination
+  QUIZ_DATA.A[6],  // Fixation common law only
+  QUIZ_DATA.B[0],  // Likelihood of confusion not originality
+  QUIZ_DATA.A[10], // Patentability not depend on value
+  QUIZ_DATA.A[8],  // Sui generis investment (not selection/arrangement)
+  QUIZ_DATA.EXTRA[2], // Further technical effect
+  QUIZ_DATA.EXTRA[6], // CDSM Art. 3 vs 4 opt-out
+  QUIZ_DATA.EXTRA[7], // Email not sensitive
+  QUIZ_DATA.EXTRA[11], // Portability inferred data gap
+];
+
+QUIZ_DATA.ALL = [...QUIZ_DATA.A, ...QUIZ_DATA.B, ...QUIZ_DATA.EXTRA];
+
+/* ============= FLASHCARDS ============= */
+const FC_DATA = {
+  copyright: [
+    {f:"Idea/Expression Dichotomy", b:"<strong>TRIPS Art. 9(2):</strong> Copyright protects expression, NOT ideas, procedures, methods, or mathematical concepts as such. THE foundational principle. Allows free use of underlying concepts."},
+    {f:"EU Originality Standard", b:"<strong>'Author's own intellectual creation'</strong> = product of <strong>free and creative choices</strong>. Quality/artistic merit irrelevant. (<em>Infopaq</em>: even 11 words can qualify. <em>Painer</em>: a portrait photo qualifies if it reflects personality &amp; free choices.)"},
+    {f:"US Originality Standard", b:"<strong><em>Feist v Rural</em> (1991):</strong> needs a 'modicum of creativity.' Sweat of the brow REJECTED. Even minimal creativity required."},
+    {f:"Fixation requirement", b:"Required in <strong>common law only</strong> (US, UK). NOT required in civil law (France, Italy, Germany — protected from expression). MCQ trap: this is the requirement that DIFFERS between systems."},
+    {f:"Berne Convention 1886", b:"International copyright treaty. Minimum standards (50y p.m.a. duration), <strong>NO formalities required</strong>, national treatment. Implemented by all WTO members via TRIPS."},
+    {f:"Moral Rights (Berne Art. 6bis)", b:"Strong in civil law, weak in common law. Main rights: <strong>paternity/attribution</strong>, <strong>integrity</strong> (oppose derogatory treatment — <em>Snow v Eaton Centre</em>; <em>Turner v Huston</em> colourisation), divulgation, withdrawal."},
+    {f:"Copyright Duration (EU)", b:"<strong>70 years post mortem auctoris</strong> (EU Term Directive). Berne minimum: 50 p.m.a. Related rights: 70 (performers/phonograms), 50 (others). US: 70 p.m.a., 95 for corporate works."},
+    {f:"Communication to the Public", b:"<strong>InfoSoc Art. 3</strong>, includes making available on demand. <strong><em>Renckhoff</em> (C-161/17):</strong> re-posting a photo = communication to a NEW public, even if freely available before."},
+    {f:"Distribution + Exhaustion", b:"First sale in EU with author's consent EXHAUSTS distribution right. <strong><em>UsedSoft</em>:</strong> download = sale → exhaustion. <strong><em>Tom Kabinet</em>:</strong> e-books on demand ≠ sale → no exhaustion."},
+    {f:"EU vs US exceptions", b:"<strong>EU = closed list</strong> (Art. 5 InfoSoc). 1 mandatory (transient copies) + optional list. NO general fair use. <strong>US = fair use</strong> (17 USC §107) — open 4-factor test (purpose, nature, amount, market effect). <em>Warhol v Goldsmith</em> (2023) narrows 'transformativeness.'"},
+  ],
+  patents: [
+    {f:"Patent Definition", b:"A <strong>title</strong> (document) issued by an administrative authority granting an <strong>exclusive right</strong>, after substantive + formal examination, for <strong>20 years from filing</strong> (non-renewable)."},
+    {f:"Patent Rationale", b:"<strong>Social contract / disclosure for exclusivity:</strong> inventor reveals the invention; public gets the knowledge (public domain after 20y). Encourages innovation, investment, info, tech transfer."},
+    {f:"5 Patent Requirements", b:"All required: (1) <strong>Patentable subject-matter</strong> · (2) <strong>Novelty</strong> · (3) <strong>Inventive step</strong> · (4) <strong>Industrial application</strong> · (5) <strong>Sufficient disclosure</strong>. Fail any one = rejection/invalidation."},
+    {f:"Novelty (Art. 54 EPC)", b:"<strong>Not part of the state of the art</strong> = everything made available to the public anywhere, in any way, before filing. <strong>Absolute novelty</strong> (worldwide, any form). Even your own prior disclosure destroys it → use NDAs, file first."},
+    {f:"Inventive Step (Art. 56 EPC)", b:"<strong>Not obvious to a person skilled in the art.</strong> EPO uses the <strong>problem-solution approach</strong>: closest prior art → objective technical problem → would the solution be obvious? Secondary indicia: long-felt need, commercial success, others' failed efforts."},
+    {f:"Excluded subject matter (Art. 52 EPC)", b:"Excluded 'as such': discoveries, scientific theories, math methods, aesthetic creations, schemes/rules/methods for mental acts/games/<strong>doing business</strong>, <strong>computer programs</strong>, presentations of info. Exclusion is NARROW — only 'as such.'"},
+    {f:"Patent Routes in Europe", b:"<strong>National route</strong> (per country) · <strong>EPC/European patent</strong> (EPO — NOT EU body, 38+ states, becomes bundle of national patents) · <strong>Unitary Patent</strong> (one right for participating EU states + Unified Patent Court) · <strong>PCT</strong> (international application/search; no 'world patent')."},
+    {f:"Inventorship vs Ownership", b:"<strong>Inventor</strong> = actual devisor (moral right to be named). <strong>Applicant</strong> → becomes <strong>owner</strong> when granted (economic rights). Any natural or legal person may apply."},
+    {f:"Patentability does NOT depend on…", b:"<strong>Technological or economic value.</strong> Even absurd or worthless inventions can be patented if they meet the 5 requirements. Past-exam MCQ TRUE statement."},
+  ],
+  software: [
+    {f:"Software as literary work", b:"<strong>EU Software Directive 2009/24:</strong> computer programs protected by copyright as literary works (Berne). A <em>fictio iuris</em> (legal fiction). Protects source + object code + preparatory design material."},
+    {f:"What is NOT protected in software", b:"Ideas, principles, logic, <strong>algorithms</strong>, <strong>programming languages</strong>, interfaces, <strong>functionality</strong>, data file formats (<em>SAS v WPL</em>)."},
+    {f:"Software Originality", b:"<strong>'Author's own intellectual creation'</strong> (Art. 1(3)) — no other test. Low bar; most non-slavish programs qualify. Not original if features dictated purely by technical constraints leaving no creative freedom."},
+    {f:"Software Exclusive Rights (Art. 4)", b:"(1) Permanent/temporary <strong>reproduction</strong> (loading, running, storing, transmission) · (2) <strong>Translation, adaptation, alteration</strong> · (3) Any form of <strong>distribution</strong> (incl. rental)."},
+    {f:"Software Art. 5(1) — Lawful Use", b:"Absent contract, lawful acquirer may reproduce/adapt as <strong>necessary to use</strong> the program for its intended purpose (incl. error correction)."},
+    {f:"Software Art. 5(2) — Back-up Copy", b:"<strong>ALLOWED by anyone entitled to use.</strong> Cannot be prevented by contract. Common trap — students wrongly mark this as NOT allowed."},
+    {f:"Software Art. 5(3) — Black-box Analysis", b:"Lawful user may <strong>observe, study, test</strong> functioning to determine underlying ideas &amp; principles. No authorisation needed. Confirmed by <em>SAS v WPL</em>."},
+    {f:"Software Art. 6 — Decompilation", b:"<strong>Narrow exception.</strong> Allowed ONLY to obtain info <strong>indispensable for interoperability</strong> of an independently-created program. Cannot be used to make a substantially similar program. NOT allowed for reviewing whole source code."},
+    {f:"SAS Institute v WPL (C-406/10)", b:"<strong>CJEU 2012.</strong> Functionality, programming languages, and data file formats are NOT protected expression. Licensee may study/observe/test program and reproduce its functionality in a SECOND program without infringing (no source code access)."},
+    {f:"CII (Computer-Implemented Invention)", b:"An invention involving a computer where one+ features are realised by a program. Patentable if it makes an inventive, <strong>TECHNICAL</strong> contribution to prior art. Path around Art. 52(2) EPC exclusion."},
+    {f:"EPO Two-hurdle Method", b:"(1) <strong>Patent-eligibility</strong>: any technical means recited = passes (low hurdle). (2) <strong>Inventive step</strong>: ONLY technical features count. Non-technical features (business, math, presentation) DISREGARDED. Real hurdle."},
+    {f:"Further Technical Effect", b:"Required for software patents. Effect <strong>beyond normal physical interactions</strong> (just current flow = NOT enough). YES: controlling industrial process, improving computer internal function, noise removal from image, battery saving. NO: business methods, auction (<em>HITACHI</em>), loyalty schemes."},
+  ],
+  ts: [
+    {f:"Trade Secret 3 Requirements (TSD Art. 2)", b:"All three needed: (1) <strong>Secret</strong> (not generally known/accessible) · (2) <strong>Commercial value because secret</strong> (actual/potential competitive advantage) · (3) <strong>Reasonable steps</strong> to keep secret (NDAs, passwords, protocols)."},
+    {f:"Trade Secret Scope", b:"Only protects against <strong>UNLAWFUL</strong> acquisition/use/disclosure (Arts. 3-4 TSD). Independent discovery and reverse engineering remain LAWFUL. Weaker than patent (not erga omnes)."},
+    {f:"TS Lawful Acquisition (Art. 3)", b:"<strong>Independent discovery/creation</strong> · <strong>reverse engineering</strong> of a lawfully obtained product (unless contractually excluded) · workers' info rights · honest commercial practices."},
+    {f:"TS Unlawful Acquisition (Art. 4)", b:"Unauthorised access/copying · breach of confidentiality. <strong>Direct infringement: no intent needed.</strong> Indirect (downstream): needs intent/negligence."},
+    {f:"TS Exceptions (Art. 5)", b:"Freedom of expression · <strong>whistleblowing</strong> (public interest) · workers' representatives · protecting a legitimate interest."},
+    {f:"TS vs Patent", b:"TS: against unlawful acts only · scope = secrecy · potentially perpetual · no registration · RE allowed. Patent: erga omnes · scope = invention itself · 20y · registration + fees · RE not allowed (still infringes)."},
+    {f:"Employee Mobility (Art. 1(3))", b:"<strong>Skills and experience gained by employees are NOT trade secrets.</strong> The TSD does NOT restrict workforce mobility."},
+  ],
+  db: [
+    {f:"Database Definition (Art. 1(2))", b:"<strong>Collection of independent works/data/materials, arranged systematically or methodically, individually accessible</strong> by electronic or other means. 'Independent' = separable without affecting value (<em>Fixtures Marketing</em> — movie frames NOT independent)."},
+    {f:"Database Copyright (Art. 3)", b:"Protected if, by reason of <strong>selection OR arrangement</strong>, the database is the <strong>author's own intellectual creation</strong>. Protects STRUCTURE, NOT contents. <em>Football Dataco</em>: significant labour/skill NOT enough — needs originality."},
+    {f:"Database Sui Generis (Art. 7)", b:"For databases showing <strong>qualitatively or quantitatively SUBSTANTIAL INVESTMENT</strong> in <strong>obtaining, verification, or presentation</strong>. Right to prevent <strong>extraction</strong> and/or <strong>re-utilisation</strong> of substantial part."},
+    {f:"BHB Case (C-203/02)", b:"<strong>Spin-off doctrine.</strong> Investment must be in OBTAINING existing data, NOT in CREATING data. Horse-race data: BHB created it as part of organizing races — no sui generis until subsequent investment in collecting/verifying/presenting."},
+    {f:"Extraction vs Re-utilisation", b:"<strong>Extraction</strong> = transfer of substantial part to another medium. <strong>Re-utilisation</strong> = making substantial part available to the public. Art. 7(5): repeated/systematic extraction of <em>insubstantial</em> parts can still infringe if conflicting with normal exploitation."},
+    {f:"Sui Generis Term", b:"<strong>15 years</strong> from completion. Any <strong>substantial change/new investment restarts</strong> the 15-year clock ('rolling protection'). Database can theoretically be protected forever via continuous investment."},
+    {f:"Football Dataco (C-604/10)", b:"Fixture lists: significant labour &amp; skill alone NOT enough for copyright. Needs originality in selection/arrangement. Standard logical/alphabetical arrangement (phone book) = NOT original."},
+  ],
+  gdpr: [
+    {f:"GDPR Core Principles (Art. 5)", b:"7 principles: (1) <strong>Lawfulness, fairness, transparency</strong> · (2) <strong>Purpose limitation</strong> · (3) <strong>Data minimisation</strong> · (4) <strong>Accuracy</strong> · (5) <strong>Storage limitation</strong> (NOT 'indefinite storage'!) · (6) <strong>Integrity &amp; confidentiality</strong> · (7) <strong>Accountability</strong>."},
+    {f:"Personal Data Definition", b:"Info that identifies or can identify a natural person: name, age, sex, IP/email, location, biometric. Excludes truly anonymous data (but pseudonymous = still personal)."},
+    {f:"Special Category Data (Art. 9)", b:"Health · biometric · genetic · racial/ethnic origin · religious/philosophical/political beliefs · trade union · sex life/orientation. <strong>Extra protection.</strong> Explicit consent or another Art. 9(2) basis needed."},
+    {f:"Valid Consent", b:"Freely given, specific, informed, unambiguous, by a <strong>clear AFFIRMATIVE ACT</strong>. <strong>Valid:</strong> Yes/No checkboxes. <strong>Invalid:</strong> pre-ticked boxes, conditioning service on consent, silence/inactivity."},
+    {f:"Data-Subject Rights (8 main)", b:"<strong>Access</strong> (15) · <strong>Rectification</strong> (16) · <strong>Erasure / forgotten</strong> (17) · Restriction (18) · <strong>Portability</strong> (20) · Objection (21) · Automated decisions/profiling (22) · Right to be informed (12-14)."},
+    {f:"Portability (Art. 20) vs Rectification (Art. 16)", b:"<strong>Portability:</strong> get a copy in structured, commonly used, machine-readable format → transfer to another controller. (Use case: changing healthcare provider.) <strong>Rectification:</strong> correct inaccurate/incomplete data."},
+    {f:"GDPR Territorial Scope (Art. 3)", b:"Applies extraterritorially to non-EU companies if they <strong>TARGET</strong> EU data subjects (offer goods/services, or monitor behavior). Signals: EU languages, EUR pricing, EU shipping, EU-localised marketing."},
+    {f:"International Transfers", b:"<strong>SCCs</strong> = Standard Contractual Clauses (standardised contracts with safeguards) · <strong>BCRs</strong> = Binding Corporate Rules (intra-group) · <strong>Adequacy Decision</strong> = Commission certifies third country has adequate protection (e.g. EU-US DPF 2023)."},
+  ],
+  data: [
+    {f:"NO Data Ownership", b:"<strong>EU has NO ownership right over data 'as such.'</strong> Data not protected by copyright or patents. Holder = <strong>'data holder,' NOT 'data owner.'</strong> De facto possession/control only. Universal answer: 'X is merely a data holder; no ownership right exists.'"},
+    {f:"Data Holder vs Owner", b:"<strong>Data holder</strong> = de facto control (where data sits, who can access). NOT a property right. Cannot sue someone just for 'taking' the data — need DB right, trade secret, or GDPR violation."},
+    {f:"The 5 EU Data Instruments", b:"(1) <strong>GDPR</strong> (personal data, rights/trust) · (2) <strong>FFND Reg.</strong> (non-personal, ban on localisation) · (3) <strong>Open Data Dir.</strong> (public-sector data, HVDs) · (4) <strong>DGA</strong> (data intermediaries, altruism) · (5) <strong>Data Act</strong> (IoT/co-generated, FRAND)."},
+    {f:"Mixed Datasets", b:"Personal + non-personal: GDPR applies to personal part, FFND to non-personal part. If <strong>'inextricably linked,' GDPR applies to the WHOLE dataset.</strong>"},
+    {f:"High-Value Datasets (HVDs)", b:"Under the 2019 Open Data Directive. <strong>Must be: free of charge, machine-readable formats, via APIs.</strong> 6 categories: geospatial, statistics, meteorological, environmental, mobility, companies."},
+    {f:"DGA Mechanisms", b:"<strong>Data intermediaries</strong> = neutral trustees brokering data sharing (no exclusivity) · <strong>Data altruism</strong> = voluntary non-paid donation for public-interest research · Re-use of protected public data only under conditions (anonymisation, secure environments)."},
+    {f:"Data Act — Core Right", b:"User of a <strong>connected IoT device</strong> has a right to access <strong>co-generated data</strong> and have it shared with third parties (repair shops, insurers, analytics start-ups) on <strong>FRAND</strong> terms — breaking manufacturer data lock-in."},
+    {f:"Data Concentration ≠ Dominance", b:"<strong>No automatic link.</strong> Define relevant market (= product/service, NOT 'market for data') → market shares → barriers to entry. Data CAN reinforce dominance as a barrier (esp. two-sided platforms). Case-by-case."},
+    {f:"Algorithmic Collusion Types", b:"<strong>Explicit:</strong> agreement implemented via algorithm = unlawful (<em>Topkins</em> 2015). <strong>Tacit:</strong> ML algorithms independently learn to collude — no human agreement. <strong>Currently LAWFUL</strong> (like human tacit collusion). Open question."},
+    {f:"TDM Definition", b:"<strong>'Any automated analytical technique aimed at analysing text and data in digital form to generate information</strong> (patterns, trends, correlations)' — CDSM Art. 2(2). Uses material → extracts → recombines → patterns."},
+    {f:"CDSM Art. 3 vs Art. 4", b:"<strong>Art. 3</strong> (scientific research, cultural heritage): TDM allowed, <strong>CANNOT be overridden by contract</strong>. <strong>Art. 4</strong> (general): allowed but <strong>rights-holders CAN OPT OUT</strong> via machine-readable means (robots.txt, metadata)."},
+    {f:"AI Act Art. 53 — GPAI Obligations", b:"For General Purpose AI providers: (1) keep technical docs · (2) <strong>comply with EU copyright law &amp; respect TDM opt-outs</strong> · (3) <strong>publish detailed public summary of training data</strong> (Recital 107)."},
+    {f:"Can AI Hold Copyright?", b:"<strong>NO.</strong> Two issues: (1) <strong>Designation</strong> — human authorship implied (copyright references honour, reputation, death of author). (2) <strong>Originality</strong> — author's own intellectual creation = product of HUMAN free &amp; creative choices. AI doesn't make 'choices' in the copyright sense."},
+  ],
+  cases: [
+    {f:"<em>Infopaq</em> (C-5/08)", b:"<strong>Established EU originality standard:</strong> 'author's own intellectual creation' = product of free and creative choices. Even 11 words can qualify."},
+    {f:"<em>Painer</em> (C-145/10)", b:"Portrait photo. Originality confirmed if it reflects the photographer's <strong>personality and free choices</strong> (composition, pose, lighting). Same standard as <em>Infopaq</em>."},
+    {f:"<em>SAS Institute v WPL</em> (C-406/10)", b:"<strong>Functionality, programming languages, data file formats NOT protected.</strong> Licensee can study/observe/test → reproduce functionality in another program (without copying code) = no infringement. Software's <em>Infopaq</em>."},
+    {f:"<em>UsedSoft</em> (C-128/11)", b:"<strong>Download = sale → exhausts distribution right.</strong> Software resale allowed. Buyer of used software licence can resell."},
+    {f:"<em>Tom Kabinet</em> (C-263/18)", b:"<strong>E-books on demand = NOT sale → NO exhaustion.</strong> Distinguishes ongoing service from one-time sale. Limits <em>UsedSoft</em>."},
+    {f:"<em>Renckhoff</em> (C-161/17)", b:"<strong>'New public' doctrine.</strong> Re-posting a photo on a different website = communication to a NEW public, even if freely available before. Infringement under InfoSoc Art. 3."},
+    {f:"<em>Druet v Cattelan</em> (FR 2024)", b:"<strong>Conceptual artist is the sole author</strong> even when assistants physically made the sculptures. <strong>Authorship = control of the creative process</strong> (need not extend to its entirety)."},
+    {f:"<em>Feist v Rural</em> (US 1991)", b:"<strong>Rejected 'sweat of the brow.'</strong> US originality requires a 'modicum of creativity.' Phone book white pages: not copyrightable (no creative arrangement)."},
+    {f:"<em>Campbell v Acuff-Rose</em> (US 1994)", b:"<strong>Parody can be fair use.</strong> Established the 'transformative use' test in US fair use analysis."},
+    {f:"<em>Warhol v Goldsmith</em> (US 2023)", b:"<strong>Narrowed 'transformativeness'</strong> in US fair use. Commercial use of an existing work with similar purpose ≠ transformative. Big shift in US fair-use doctrine."},
+    {f:"<em>HITACHI/Auction Method</em> (T 258/03)", b:"<strong>Auction methods = business methods (non-technical).</strong> Mixing different auction types = not patentable. Only data storage is technical (and obvious). Classic CII patent rejection."},
+    {f:"<em>Football Dataco</em> (C-604/10)", b:"<strong>Database copyright: significant labour/skill NOT enough.</strong> Fixture lists need originality in selection/arrangement. Standard logical/alphabetical arrangement = not original."},
+    {f:"<em>British Horseracing Board</em> (C-203/02)", b:"<strong>Spin-off doctrine.</strong> Investment in CREATING data ≠ investment in OBTAINING. Sui generis protects investment in obtaining existing data, not in producing it as a byproduct of another activity."},
+    {f:"<em>Fixtures Marketing</em> (C-444/02)", b:"'Independent' in database definition: a movie's frames are NOT independent (lose value if separated). Limits what counts as a database."},
+    {f:"<em>Topkins</em> (US 2015)", b:"<strong>First algorithmic explicit collusion case.</strong> Poster sellers used pricing algorithm to fix prices on Amazon → guilty under Sherman §1. Designer can be liable as facilitator. Distinguishes from algorithmic tacit collusion."},
+    {f:"<em>Thomson Reuters v ROSS</em> (US 2025)", b:"<strong>Training AI on proprietary DB (Westlaw headnotes) = NOT fair use → infringement.</strong> Commercial use, market harm. Different from training on general books."},
+    {f:"<em>Bartz v Anthropic</em> (US 2025)", b:"Training on books is <strong>in principle transformative</strong> — but the source matters. Pirated 'shadow libraries' problematic."},
+    {f:"<em>Authors v Meta (Kadrey)</em> (US 2025)", b:"Training on books = <strong>transformative regardless of source</strong>. Harm not proven by plaintiffs."},
+    {f:"<em>Getty Images v Stability AI</em> (UK 2025)", b:"Stable Diffusion does <strong>NOT store/contain reproductions</strong> of training images. Training fell within UK TDM exception."},
+    {f:"<em>Kneschke v LAION</em> (DE 2024)", b:"Scraping for AI dataset <strong>covered by TDM exception</strong>. <strong>Opt-out in natural language FAILED</strong> — must be machine-readable (robots.txt etc.)."},
+  ],
+};
+
+// Flatten all flashcards into one
+FC_DATA.all = [
+  ...FC_DATA.copyright, ...FC_DATA.patents, ...FC_DATA.software,
+  ...FC_DATA.ts, ...FC_DATA.db, ...FC_DATA.gdpr, ...FC_DATA.data, ...FC_DATA.cases
+];
+
+/* ============= SCENARIOS ============= */
+const SCENARIOS = [
+  {
+    label:"Scenario 1 — Mock Exam",
+    title:"CurvingForks / SleepWell",
+    facts:"CurvingForks (Italian tech co.) made the app SleepWell, collecting users' sleeping data, stored in a database on CF servers in the Netherlands, organised by type (age, sex, sleeping habits, quality of sleep, health data). Enables tailored services &amp; paid ads.",
+    questions:[
+      {q:"Does CF own any IPRs on the SleepWell database? What are the requirements and issues?",
+       issues:[
+         "Step 1 — Does the collection qualify as a 'database' under Art. 1(2) Database Directive 96/9?",
+         "Step 2 — Database copyright (Art. 3): original selection or arrangement?",
+         "Step 3 — Sui generis right (Art. 7): substantial investment in obtaining, verification, or presentation?",
+         "Step 4 — Trade secret (TSD Art. 2): secret + commercial value + reasonable steps?",
+         "Flag missing facts and conclude clearly on each right",
+       ],
+       model:"<strong>STEP 1 — DATABASE DEFINITION (Art. 1(2)):</strong> A database is a collection of independent works, data, or materials arranged in a systematic or methodical way and individually accessible by electronic or other means. The SleepWell collection of sleeping data (age, sex, sleeping habits, quality, health data) is arranged by data type, individually retrievable, and serves tailored services. We can assume it meets the Art. 1(2) definition. The data points are independent of each other (age does not depend on sleeping habits). Proceed to each right.<br><br><strong>STEP 2 — COPYRIGHT (Art. 3):</strong> Copyright protects databases that are, by reason of the <em>selection or arrangement</em> of their contents, the author's own intellectual creation. The key question is whether CF made free and creative choices in selecting which data to include or how to arrange it. Here, the arrangement uses standard logical categories (age, sex, sleep quality, health data) — precisely the type of arrangement rejected in <em>Football Dataco v Yahoo</em>: significant labour and skill in compilation is NOT sufficient; what matters is creative originality in the selection or arrangement itself. Organising by demographic/health type is the obvious, standard approach — any developer would do the same. <strong>Conclusion: copyright is unlikely to apply.</strong><br><br><strong>STEP 3 — SUI GENERIS RIGHT (Art. 7):</strong> Sui generis protects databases where the maker shows qualitatively and/or quantitatively substantial investment in the <em>obtaining, verification, or presentation</em> of the contents. Three sub-issues: <strong>(a) Obtaining:</strong> The data is user-provided (users input their own data) or auto-collected by the app. Under the <em>British Horseracing Board v William Hill</em> spin-off doctrine, investment in <em>creating</em> data as a byproduct of another activity does not count as investment in <em>obtaining</em> data. CF creates the data-collection mechanism, but the data itself is generated by users — this likely falls within the spin-off doctrine, meaning CF's investment in the app ≠ investment in obtaining the data. <strong>(b) Verification:</strong> We have no facts about whether CF systematically verifies the accuracy of sleeping data. If CF employs processes to validate, cross-check, or quality-assure the data, this could constitute substantial investment in verification. Assumption: if CF invests substantially in verification, sui generis may apply on this basis. <strong>(c) Presentation:</strong> If CF makes substantial investment in organising and presenting the data for analytics and advertising, this too could ground the right. <strong>Conclusion on sui generis: UNCLEAR — likely NO on the obtaining ground (spin-off doctrine), but POSSIBLY YES if CF can show substantial investment in verification or presentation.</strong><br><br><strong>STEP 4 — TRADE SECRET (TSD Art. 2(1)):</strong> Three cumulative requirements: (1) the data must be <em>secret</em> — not generally known or readily accessible to persons in those circles; (2) <em>commercial value because secret</em> — competitive advantage derived from exclusivity; (3) <em>reasonable steps to keep secret</em> — technical measures, access controls, NDAs. We have no explicit facts about CF's security arrangements. Assuming CF implements reasonable confidentiality measures, the dataset (personalised sleeping and health data of a user base) has commercial value precisely because competitors cannot access it. <strong>Conclusion: trade secret POTENTIALLY APPLIES — subject to confirming reasonable steps are in place.</strong><br><br><strong>OVERALL:</strong> CF likely has no copyright and no certain sui generis right in the SleepWell database. Trade secret is the most viable protection. If more facts revealed substantial investment in verification/presentation, sui generis could also apply."},
+
+      {q:"Do CF's customers have rights in the data gathered by SleepWell?",
+       issues:[
+         "Is CF subject to GDPR? (Establishment or targeting test)",
+         "What type of data is collected? Personal data? Special category?",
+         "Right of access (Art. 15)",
+         "Right to rectification (Art. 16)",
+         "Right to erasure / right to be forgotten (Art. 17)",
+         "Right to restriction of processing (Art. 18)",
+         "Right to data portability (Art. 20) — scope and limits",
+         "Right to object (Art. 21)",
+         "Rights on automated decision-making (Art. 22)",
+       ],
+       model:"<strong>GDPR APPLICABILITY:</strong> CurvingForks is an Italian company — Italy is an EU member state → GDPR applies by virtue of Art. 3(1) (controller established in the EU). CF processes data on servers in the Netherlands — still within EU territory. GDPR fully applies.<br><br><strong>DATA CLASSIFICATION:</strong> The data collected — age, sex, sleeping habits, quality of sleep, health data — constitutes <em>personal data</em> (Art. 4(1)) as it relates to identified or identifiable natural persons (users). Critically, <strong>health data is special-category data under Art. 9</strong> — it attracts heightened protection. Processing is prohibited unless CF can rely on one of the Art. 9(2) bases (e.g. explicit consent, or where necessary for preventive/occupational medicine). Sleep quality and health data unambiguously fall within Art. 9. This means CF cannot process this data without explicit consent or another specific legal ground.<br><br><strong>DATA SUBJECT RIGHTS:</strong><br><strong>Art. 15 — Access:</strong> Customers have the right to obtain confirmation of whether CF processes their data, a copy of the personal data itself, and supplementary information: the purposes of processing, categories of data, recipients, retention periods, the existence of their other rights. CF must provide this free of charge on first request.<br><br><strong>Art. 16 — Rectification:</strong> Customers may request that CF correct inaccurate data (e.g. wrong health readings) or complete incomplete data. CF must act without undue delay.<br><br><strong>Art. 17 — Erasure (right to be forgotten):</strong> Customers may request deletion when: the data is no longer necessary for the purpose collected; they withdraw consent and there is no other legal basis; the data has been unlawfully processed; or erasure is required by law. CF may resist if erasure conflicts with legal obligations, public interest in public health, or defence of legal claims.<br><br><strong>Art. 18 — Restriction:</strong> Customers can request that CF <em>freeze</em> processing (store but not use the data) while they contest its accuracy or the lawfulness of processing. Relevant where a user disputes whether their health data is correctly recorded.<br><br><strong>Art. 20 — Data portability:</strong> Customers have the right to receive their personal data in a structured, commonly used, machine-readable format and to transmit it to another controller. Important limit: portability covers only <em>data provided by the data subject</em> processed by automated means — it does NOT cover inferred or derived data (e.g. CF's analytics outputs about a user's sleep patterns). Users could switch to a competing app and take their raw data with them.<br><br><strong>Art. 21 — Objection:</strong> Customers may object at any time to processing based on CF's legitimate interests (Art. 6(1)(f)), including profiling for targeted advertising. If CF relies on legitimate interests for the paid-ads purpose, customers can object and CF must stop unless it demonstrates compelling legitimate grounds overriding the individual's interests.<br><br><strong>Art. 22 — Automated decisions:</strong> If SleepWell makes automated decisions affecting users (e.g. algorithmic health recommendations, insurance-relevant outputs) solely by automated means with significant effects, users have the right not to be subject to such decisions, the right to human review, and the right to contest the outcome. This is particularly relevant given the health data dimension.<br><br><strong>CONCLUSION:</strong> CF's customers have a comprehensive set of GDPR rights. The most significant issue is that health data (special category under Art. 9) requires explicit consent or another specific ground — CF must ensure its legal basis for processing is solid, or face potential Art. 83 administrative fines of up to €20M or 4% of global turnover."},
+    ],
+  },
+  {
+    label:"Scenario 2 — Mock Exam",
+    title:"Car Manufacturer / SafeBrake",
+    facts:"Car Manufacturer (sells only in Europe) made SafeBrake: (i) mechanical sensors + (ii) software receiving info from sensors and online road-condition sources; increases braking fluid if road is icy/slippery. Each hour a car generates 1 GB of machine-generated data.",
+    questions:[
+      {q:"Can CM rely on copyright or patents to stop copycats in Europe? What are the requirements?",
+       issues:[
+         "Copyright — Software Directive 2009/24: is SafeBrake software protectable as a literary work?",
+         "What does copyright protect and what are its limits (idea/expression dichotomy)?",
+         "Patents — EPC Art. 52: programs excluded 'as such' — but SafeBrake is a CII",
+         "EPO two-hurdle test: technical character (hurdle 1) and technical inventive step (hurdle 2)",
+         "Requirements: novelty (Art. 54), inventive step (Art. 56), industrial application (Art. 57), sufficient disclosure (Art. 83)",
+         "Comparing the two protections: what each covers and what it doesn't",
+       ],
+       model:"<strong>A — COPYRIGHT (Software Directive 2009/24/EC):</strong><br><strong>Applicable law:</strong> Computer programs are protected as literary works under the Software Directive, Art. 1(1). This is a <em>fictio iuris</em> — the law treats code like a literary text for copyright purposes.<br><br><strong>Requirement:</strong> The SafeBrake software must be <em>original</em> = the author's own intellectual creation (Art. 1(3)). No other criteria apply — not novelty, not quality, not economic value. This is a low bar: any non-slavish program reflects creative choices in architecture, structure, logic, and coding decisions. SafeBrake software almost certainly qualifies.<br><br><strong>What copyright protects:</strong> The expression — source code, object code, and preparatory design material. CM can stop competitors from <em>copying the code</em>.<br><br><strong>What copyright does NOT protect (crucial limit):</strong> Under Art. 1(2) and Recital 10, the <em>ideas, principles, logic, algorithms, and functionality</em> underlying the program are not protected. Confirmed in <em>SAS Institute v WPL</em> (C-406/10): a competitor can study SafeBrake's behaviour, understand how it works, and write entirely new code that performs the same function — without infringing copyright. The functionality of detecting ice and adjusting braking fluid is an idea, not expression.<br><br><strong>Exclusive rights (Art. 4):</strong> CM can prevent: (a) reproduction of the code (permanent or temporary); (b) translation, adaptation, or arrangement; (c) distribution. Copyright lasts 70 years post mortem auctoris.<br><br><strong>Limit:</strong> A copycat who writes their own code performing the same technical function is NOT liable for copyright infringement. Copyright alone is insufficient to protect the innovation.<br><br>---<br><br><strong>B — PATENTS (EPC):</strong><br><strong>Art. 52(2)(c) EPC:</strong> Computer programs are excluded from patentability 'as such.' However, Art. 52(3) clarifies that the exclusion applies only 'as such' — meaning a computer-implemented invention is NOT automatically excluded.<br><br><strong>SafeBrake = CII:</strong> SafeBrake combines mechanical sensors (hardware) with software processing sensor data and online road conditions to control braking fluid pressure. It uses technical means and produces a technical outcome — qualifying it as a computer-implemented invention.<br><br><strong>EPO Two-Hurdle Test:</strong><br><strong>Hurdle 1 — Patent eligibility:</strong> Does the claim recite any technical means? SafeBrake includes mechanical sensors and hardware — clearly technical means. Eligibility is established (low hurdle). The claim is not excluded 'as such.'<br><br><strong>Hurdle 2 — Inventive step (Art. 56):</strong> Only <em>technical features</em> contribute to inventive step. The question is: does SafeBrake make a non-obvious technical contribution over the prior art? The system detects road conditions in real-time and automatically adjusts braking fluid — this produces a <strong>further technical effect</strong> beyond normal hardware-software interaction (it controls a physical safety-critical process). If this solution is novel (Art. 54 — not in state of the art) and not obvious to a person skilled in the art, inventive step is satisfied.<br><br><strong>Other requirements:</strong> Industrial application (Art. 57) — clearly satisfied (used in cars). Sufficient disclosure (Art. 83) — application must enable a skilled person to carry out the invention. Claims (Art. 84) — must define the scope clearly.<br><br><strong>Scope of patent protection:</strong> A granted patent gives CM the right to exclude ALL third parties from making, using, selling, or importing the claimed technical solution — even if a competitor writes entirely different code to achieve the same braking result. This is the critical advantage over copyright.<br><br><strong>CONCLUSION:</strong> CM should seek BOTH protections. Copyright protects the specific code immediately and automatically (no registration). A CII patent protects the technical solution against all implementations, providing much stronger commercial protection — but requires examination, fees, and approximately 3-5 years for grant. Together they create overlapping layers of protection against copying and independent technical reproduction."},
+
+      {q:"Does CM own the SafeBrake data?",
+       issues:[
+         "Fundamental principle: no EU data ownership right",
+         "Data holder vs data owner — de facto control vs legal right",
+         "Could database protection apply? (Art. 1(2) and Art. 7 DB Dir.)",
+         "Could trade secret apply? (TSD Art. 2)",
+         "Is any of the data personal? (GDPR implications)",
+       ],
+       model:"<strong>SHORT ANSWER: NO.</strong> There is no ownership right over data as such in EU law. Data is not property. This is a fundamental principle of the EU data economy: unlike physical goods or registered IP rights, data cannot be 'owned' in the legal sense. CM is a <strong>data holder</strong> — it has de facto possession and control (it sits on CM's servers, CM decides who can access it) — but this is not a legal property right enforceable against the world.<br><br><strong>What does 'data holder' mean in practice?</strong> CM can contractually restrict who accesses the data. CM can refuse to share. But CM cannot sue someone merely for 'taking' or 'copying' data without infringing a recognised right — it needs an additional legal hook.<br><br><strong>Possible protection routes:</strong><br><br><strong>(1) Database Directive:</strong> If the SafeBrake data is compiled into a structured database (collection of independent data points, systematically arranged, individually accessible — Art. 1(2)), CM might claim: <em>Copyright (Art. 3)</em>: unlikely — no creative selection or arrangement in sensor readings. <em>Sui generis (Art. 7)</em>: possible if CM makes substantial investment in obtaining (collecting 1 GB/hour from sensors), verifying (quality-checking sensor data), or presenting (structuring the dataset) the contents. We have no explicit facts on the level of investment — flag this assumption. Note the BHB spin-off risk: if the data is generated purely as a byproduct of selling cars, investment in data creation ≠ investment in obtaining pre-existing data.<br><br><strong>(2) Trade secret (TSD Art. 2):</strong> If CM (a) keeps the data secret (not published, not shared freely), (b) derives commercial value from that secrecy (competitive advantage in predictive maintenance, analytics services), and (c) takes reasonable steps (access controls, NDAs with employees and partners) — then the dataset qualifies as a trade secret. Protection: right to prevent unlawful acquisition, use, or disclosure. Risk: one breach destroys it; reverse engineering a car to extract the data remains lawful (TSD Art. 3).<br><br><strong>(3) GDPR:</strong> Some of the SafeBrake data may qualify as personal data if it can be linked to identified drivers (GPS location + driver identity). Such data would be governed by GDPR — not protecting CM's interests but <em>constraining</em> CM's use and requiring a lawful basis for processing.<br><br><strong>CONCLUSION:</strong> CM has no ownership right in the data. Its best protection is trade secret law if secrecy is maintained, or database sui generis if it can show substantial investment in obtaining/verifying/presenting. It is a data holder, not a data owner."},
+
+      {q:"Can CM license the SafeBrake data? What aspects should be watched?",
+       issues:[
+         "Can a data holder without ownership rights license data?",
+         "Is the data personal? GDPR compliance required?",
+         "2018 Commission Guidance on data licensing agreements — three key elements",
+         "Data Act implications",
+       ],
+       model:"<strong>YES — CM can license the SafeBrake data</strong> despite having no ownership right over it. De facto control is sufficient: as the entity that holds and controls the data, CM can grant contractual access to third parties (insurers, road authorities, analytics companies). A data licence is a contractual mechanism — not a transfer of property — under which CM grants specific rights of access and use.<br><br><strong>PERSONAL DATA CHECK:</strong> SafeBrake generates 1 GB/hour of machine-generated data — primarily sensor readings about road conditions, braking pressure, vehicle speed. Most of this is non-personal data. However, if any data can be linked to identified drivers (e.g. GPS routes combined with vehicle registration) → that portion is <strong>personal data under GDPR</strong>. The licence for that portion must be GDPR-compliant: CM needs a lawful basis for sharing (Art. 6), data subject rights must be preserved, and SocialSphere/licensee would likely act as a processor under Art. 28 — requiring a Data Processing Agreement.<br><br><strong>2018 COMMISSION GUIDANCE ON DATA LICENSING:</strong> A well-structured data licence should address three key aspects:<br>(i) <strong>What data is made available</strong> — precise description of the dataset (scope, format, frequency of updates, period covered)<br>(ii) <strong>Who can access and re-use it</strong> — identity of the licensee, whether sub-licensing is permitted, geographic/sector limits<br>(iii) <strong>What the re-user can do with it</strong> — permitted uses (analytics only? resale? training AI models?), prohibited uses, exclusivity or non-exclusivity, duration<br><br><strong>DATA ACT CONSIDERATION:</strong> Under the Data Act (Reg. 2023/2854), users of connected devices (car owners) have a right to access co-generated IoT data and share it with third parties on FRAND terms. This means CM may not have complete freedom to refuse to share the data — the car owner's right to access their own driving data is a statutory right that overrides CM's de facto control for that category of data. Any licence to third parties must be consistent with these user access rights.<br><br><strong>CONCLUSION:</strong> CM can license the data using its de facto control. Key conditions: GDPR compliance for personal data portions, clear contractual terms per the 2018 Guidance, and awareness that the Data Act creates user access rights CM cannot unilaterally override."},
+    ],
+  },
+  {
+    label:"Past Exam B — Open Q1",
+    title:"Westlaw v Avocados",
+    facts:"Westlaw (WL) = online portal of legal texts (directives, court decisions, case notes, reviews). Avocados = online service offering contract models compliant with EU law, fed with legal texts taken from WL without permission/payment. WL sues Avocados in the civil court of Madrid for IP infringement.",
+    questions:[
+      {q:"What IP rights can WL invoke against Avocados? What defences can Avocados raise?",
+       issues:[
+         "Applicable law: EU law (Madrid court, EU parties, EU subject matter)",
+         "Does WL have a database? (Art. 1(2) DB Dir.)",
+         "Copyright (Art. 3): original selection or arrangement? Who created the texts?",
+         "Sui generis (Art. 7): substantial investment in obtaining/verifying/presenting?",
+         "Avocados' acts: extraction or re-utilisation of substantial part (Art. 7(1))? Repeated/systematic insubstantial (Art. 7(5))?",
+         "Avocados' defences: (1) factual/official texts; (2) spin-off doctrine (BHB); (3) TDM exception CDSM Art. 4; (4) 15-year term expired; (5) not substantial",
+         "Conclusion: who prevails?",
+       ],
+       model:"<strong>APPLICABLE LAW:</strong> The case is brought in Madrid. EU law governs: Database Directive 96/9/EC, CDSM Directive 2019/790, and (for any copyright claim) InfoSoc Directive 2001/29/EC. Spanish courts apply EU harmonised rules.<br><br><strong>STEP 1 — IS WL'S PORTAL A 'DATABASE'?</strong> Under Art. 1(2) of the Database Directive, a database is a collection of independent works, data or materials, arranged in a systematic or methodical way, and individually accessible. WL's portal collects legal texts (directives, court decisions, case notes, academic reviews) — each text is independent of the others (a court decision stands alone). They are systematically arranged (by topic, jurisdiction, date) and individually searchable and accessible. <strong>WL's portal qualifies as a database.</strong><br><br><strong>STEP 2 — COPYRIGHT (Art. 3):</strong> Database copyright protects original selection or arrangement = author's own intellectual creation. Two issues here: First, WL did not <em>create</em> the legal texts — directives and court decisions are official public documents produced by EU institutions and national courts. WL has no copyright in the contents. Second, the selection (all relevant EU/Spanish legal texts) and the arrangement (standard legal classification by area of law, date, jurisdiction) reflect the obvious, standard approach — any legal database would do the same. There is no creative intellectual freedom exercised in the selection comparable to what <em>Football Dataco</em> requires. <strong>Conclusion: WL probably has NO copyright in the database.</strong><br><br><strong>STEP 3 — SUI GENERIS RIGHT (Art. 7):</strong> This is WL's strongest ground. Sui generis requires qualitatively and/or quantitatively substantial investment in the <em>obtaining, verification, or presentation</em> of the database contents.<br><br><em>Obtaining:</em> WL systematically searches for, collects, and imports thousands of legal texts from courts, official journals, and legislative bodies across multiple jurisdictions. This ongoing collection activity constitutes substantial investment in obtaining pre-existing data. Unlike <em>BHB</em> (where the horseracing board created the data as a byproduct of organising races), WL's primary business IS obtaining legal texts — this is not a spin-off. <strong>Obtaining: satisfied.</strong><br><br><em>Verification:</em> WL verifies currency (checking if a directive has been amended), accuracy (correcting transcription errors), and cross-references (linking amending acts to base texts). This represents substantial verification investment. <strong>Verification: likely satisfied.</strong><br><br><em>Presentation:</em> WL adds editorial notes, case summaries, citation counts, headnotes, and structured metadata. This is substantial investment in presentation. <strong>Presentation: satisfied.</strong><br><br><strong>WL VERY LIKELY HAS A VALID SUI GENERIS RIGHT.</strong><br><br><strong>STEP 4 — AVOCADOS' INFRINGEMENT:</strong> Avocados feeds WL's legal texts into its contract-generation service without permission. This constitutes: <strong>Art. 7(1) — extraction and re-utilisation of a substantial part</strong> of WL's database (copying large volumes of the collection to another medium and making it available through Avocados' service). Even if individual texts are small, if the practice is <strong>repeated and systematic (Art. 7(5))</strong>, cumulative extraction of insubstantial parts that conflicts with normal exploitation of the database constitutes infringement.<br><br><strong>AVOCADOS' DEFENCES:</strong><br><br><strong>(1) Official/factual nature of texts:</strong> Avocados will argue that EU directives and court decisions are public-domain documents that nobody can monopolise. Correct — but irrelevant. WL is not claiming copyright in the texts themselves; it claims protection of the <em>database as a whole</em>. The sui generis right protects the investment in compiling them, not ownership of the contents. Weak defence against the sui generis claim.<br><br><strong>(2) Spin-off doctrine (BHB):</strong> Avocados may argue WL's investment was in building the portal platform (software, search engine) rather than specifically in obtaining pre-existing data. However, WL's core business is precisely obtaining/curating legal texts — this is stronger than BHB's situation. <strong>This defence is unlikely to succeed.</strong><br><br><strong>(3) TDM exception (CDSM Art. 4):</strong> Avocados could argue its automated processing of legal texts to generate contract models qualifies as text and data mining under CDSM Art. 2(2). Art. 4 permits TDM for any person if the rightholder has not reserved their rights via machine-readable means. If WL has opted out (e.g. robots.txt, API metadata flag), Art. 4 does not apply and Avocados needs a licence. If WL has NOT opted out in machine-readable form, Art. 4 may cover Avocados' activity. Note: a natural-language prohibition in WL's Terms of Service is insufficient (<em>Kneschke v LAION</em> DE 2024 — opt-out must be machine-readable). <strong>This is Avocados' strongest defence — outcome depends on WL's opt-out status.</strong><br><br><strong>(4) 15-year term expired (Art. 10):</strong> Sui generis lasts 15 years from completion of the database. However, any substantial new investment in the database restarts the term. WL continuously updates its portal with new decisions and legislation — this is ongoing substantial investment that perpetually renews the term. <strong>Unlikely to succeed.</strong><br><br><strong>(5) Not a substantial part:</strong> Avocados could argue it only extracted insubstantial portions. Given that its entire service is fed by WL texts, this seems factually difficult to sustain.<br><br><strong>CONCLUSION:</strong> WL is likely to prevail on the sui generis ground. The spin-off defence is weak; the term defence fails on continuous investment. Avocados' best (and possibly only strong) defence is the TDM exception under CDSM Art. 4 — if WL has not opted out in machine-readable form, Avocados may be covered. WL should immediately implement a machine-readable opt-out to close this gap."},
+    ],
+  },
+  {
+    label:"Past Exam B — Open Q2",
+    title:"ThermoSmart — IoT + Trade Secrets",
+    facts:"ThermoSmart (Italian IoT co.) sells smart thermometers/energy meters; collects detailed data → large datasets → predictive analytics for energy providers &amp; housing developers. Keeps datasets secret via internal policies, technical measures, authentication, NDAs; doesn't share/sell unless under a confidentiality agreement.",
+    questions:[
+      {q:"What are the main legal challenges related to data ownership and protection? What is the best form of protection for the datasets, and what are its limits and risks?",
+       issues:[
+         "Data ownership: fundamental challenge — no EU property right over data",
+         "Data holder vs data owner distinction",
+         "Best protection: trade secret (TSD Art. 2) — three requirements applied to facts",
+         "Unlawful acts protected against (TSD Art. 4) and lawful acts that remain free (TSD Art. 3)",
+         "Limits: RE allowed, independent creation allowed, one leak ends it, not erga omnes",
+         "Additional protection: database sui generis (DB Dir. Art. 7)?",
+         "Data Act implications: user access rights to co-generated IoT data",
+       ],
+       model:"<strong>PART A — THE DATA OWNERSHIP CHALLENGE:</strong><br>The fundamental legal challenge is that <strong>EU law does not recognise a general property right over data.</strong> Unlike tangible goods or registered IP rights, data as such cannot be 'owned.' ThermoSmart is a <strong>data holder</strong> — it has de facto control over the datasets (they are stored on its servers, it controls access) — but this is not a legal property right enforceable against the world. This distinction is critical: ThermoSmart cannot sue someone simply for 'copying' or 'using' the data unless that act infringes a specifically recognised right (IP right, contractual right, or GDPR obligation).<br><br>This creates three core challenges: (1) competitors who obtain the data lawfully (e.g. by collecting it independently) cannot be stopped; (2) the data is vulnerable to employee leakage or hacking without specific legal tools; (3) the emerging regulatory framework (Data Act) is creating user access rights that may override ThermoSmart's de facto control.<br><br><strong>PART B — BEST PROTECTION: TRADE SECRET (TSD Art. 2):</strong><br>On the facts, <strong>trade secret protection under Directive 2016/943 is the most appropriate and likely the strongest available form of protection.</strong> Art. 2(1) requires three cumulative conditions — all are satisfied here:<br><br><strong>(1) Secret:</strong> The datasets are not publicly available. ThermoSmart does not share or sell them except under confidentiality agreements. Competitors and the public cannot readily access this data. The secrecy requirement is met.<br><br><strong>(2) Commercial value because secret:</strong> ThermoSmart derives its competitive advantage in providing predictive analytics to energy providers and housing developers precisely from exclusive access to this data. If competitors had the same datasets, the analytical services would lose their differentiating value. Commercial value arising from secrecy is clearly established.<br><br><strong>(3) Reasonable steps to keep secret:</strong> ThermoSmart implements internal confidentiality policies, technical access controls (authentication systems), and requires NDAs for any data sharing. This is the hallmark of reasonable steps. Courts look for a combination of technical, organisational, and contractual measures — all three categories are present here.<br><br><strong>Protection granted:</strong> As a trade secret, ThermoSmart has the right to prevent: (a) unauthorised acquisition (hacking, industrial espionage, breach of access controls); (b) unauthorised use or disclosure; (c) use or disclosure by third parties who received the data knowing it was unlawfully acquired (TSD Art. 4). Remedies include injunctions, damages, seizure of infringing goods, and publication of the judgment.<br><br><strong>PART C — LIMITS AND RISKS OF TRADE SECRET PROTECTION:</strong><br><br><strong>(1) Only against UNLAWFUL acts:</strong> The most important limit. Trade secrets do not give erga omnes protection like a patent. They only prevent specifically wrongful acts. Anyone who obtains the information through legitimate means is free to use it.<br><br><strong>(2) Reverse engineering is LAWFUL (TSD Art. 3):</strong> A competitor who lawfully purchases one of ThermoSmart's smart thermometers and disassembles or reverse-engineers it to extract data or understand data generation methods cannot be stopped. This is an explicitly guaranteed right under Art. 3(1)(b). ThermoSmart cannot contractually prohibit this.<br><br><strong>(3) Independent creation is LAWFUL (TSD Art. 3):</strong> A competitor who independently develops the same predictive analytics dataset by installing its own IoT sensors cannot be stopped, even if the resulting data is identical.<br><br><strong>(4) One leak ends protection permanently:</strong> If the dataset is disclosed — whether by a disgruntled employee, a hacked system, or accidental publication — the secrecy requirement is destroyed and the trade secret ceases to exist. There is no way to 'restore' trade secret status. ThermoSmart must continuously maintain its security measures.<br><br><strong>(5) Weaker than a patent:</strong> A patent would give erga omnes protection against all use of the patented method for 20 years. A trade secret does not. If a competitor independently develops the same analytics and does not steal the secret, ThermoSmart cannot stop them.<br><br><strong>PART D — ADDITIONAL PROTECTION: DATABASE SUI GENERIS (Art. 7 DB Dir.):</strong><br>ThermoSmart's datasets could also qualify for database sui generis protection IF the company makes qualitatively and/or quantitatively substantial investment in obtaining, verifying, or presenting the data. Given continuous investment in IoT infrastructure, sensor networks, data validation algorithms, and analytics platforms, this threshold may well be met. The spin-off doctrine (BHB) is a risk — if the data is purely a byproduct of selling thermometers rather than the product of a specific data-obtaining activity, sui generis may not apply. However, ThermoSmart's business model is specifically built around data analytics, suggesting the investment IS directed at the database, not merely incidental. Sui generis would give 15-year protection (renewable) against extraction and re-utilisation of substantial parts — complementing trade secret protection.<br><br><strong>PART E — DATA ACT IMPLICATIONS:</strong><br>The Data Act (Reg. 2023/2854, Art. 4) grants users of connected IoT devices the right to access co-generated data and share it with third parties on FRAND (fair, reasonable, non-discriminatory) terms. ThermoSmart's customers (the households and energy providers using the smart thermometers) may have a statutory right to access the data their devices generate. This is a significant challenge to ThermoSmart's data strategy: the company cannot rely solely on de facto control or contractual restrictions to exclude users from accessing their own device data. The Data Act rights are imposed by statute and override contrary contractual terms. ThermoSmart must factor in user access rights when designing its data monetisation model.<br><br><strong>CONCLUSION:</strong> Trade secret law is ThermoSmart's best protection on current facts, with all three requirements satisfied. However, it is fragile — RE and independent creation remain lawful, and one leak ends it. Database sui generis should be considered as a complementary layer. The Data Act introduces a statutory erosion of de facto control over co-generated data that ThermoSmart must plan for."},
+    ],
+  },
+  {
+    label:"Past Exam C — Q13",
+    title:"CreativeMind / ArtGenius (AI Authorship)",
+    facts:"CreativeMind is an art organization in France. They hire Bianca, a software developer, who develops ArtGenius (software assisting in creating new art pieces). Bianca then develops ArtGenius+, a text-to-image generator powered by AI. Its outputs can be qualified as art pieces. CreativeMind claims the copyright of all output produced by ArtGenius+ is held by the AI system itself.",
+    questions:[
+      {q:"a) Could ArtGenius be protected by copyright? Under what conditions? What rights would be granted?",
+       issues:[
+         "Applicable law: Software Directive 2009/24/EC — ArtGenius is software",
+         "Originality requirement: Art. 1(3) — author's own intellectual creation",
+         "What is protected: expression (source code, object code, PDM); what is NOT: ideas, algorithms, functionality",
+         "Authorship: who is the author? Bianca? CreativeMind? (Art. 2(3) employee rule)",
+         "Exclusive rights: Art. 4(1)(a) reproduction, Art. 4(1)(b) translation/adaptation, Art. 4(1)(c) distribution",
+         "Permitted acts: Art. 5 (back-up copy, black-box analysis) and Art. 6 (narrow decompilation)",
+       ],
+       model:"<strong>APPLICABLE LAW:</strong> ArtGenius is a computer program. In EU law, computer programs are protected as literary works under the <strong>Software Directive 2009/24/EC</strong> — a <em>fictio iuris</em> (legal fiction) extending copyright to code within the Berne Convention framework. The InfoSoc Directive explicitly excludes computer programs from its scope (Art. 1(2)(a)) — the Software Directive governs exclusively.<br><br><strong>ORIGINALITY CONDITION (Art. 1(3)):</strong> ArtGenius is protected by copyright if it is <em>original</em> in the sense that it is the <strong>author's own intellectual creation</strong>. No other criteria shall be applied — not novelty, not quality, not complexity, not economic value. This is a low threshold: most non-slavish programs satisfy it because writing software involves countless micro-decisions about architecture, logic, structure, algorithms, and implementation that reflect the programmer's free and creative choices. Assuming Bianca wrote ArtGenius with normal professional creativity, the originality condition is met.<br><br><strong>WHAT COPYRIGHT PROTECTS:</strong> Source code, object code, and preparatory design material (e.g. flow charts, technical specifications) — Art. 1(1). These are all expressions of the program. <strong>What is NOT protected:</strong> Under Art. 1(2) and Recital 10, the ideas, principles, logic, algorithms, mathematical concepts, and functionality underlying the program receive no copyright protection. Confirmed in <em>SAS Institute v WPL</em> (C-406/10): functionality and programming languages are ideas, not expression. A competitor who independently writes code that assists artists in a similar way does not infringe copyright — only copying the actual code would.<br><br><strong>AUTHORSHIP AND OWNERSHIP (Art. 2):</strong> <strong>Bianca</strong>, as the natural person who created ArtGenius, is the <em>author</em>. This is consistent with the civil law principle that only natural persons can hold authorship (France is a civil law jurisdiction). However, under <strong>Art. 2(3)</strong> of the Software Directive: where a computer program is created by an employee <em>in the execution of their duties or following instructions from the employer</em>, the <em>employer exclusively</em> shall be entitled to exercise all economic rights, unless otherwise provided by contract. Bianca was hired by CreativeMind specifically to develop ArtGenius — this falls squarely within Art. 2(3). <strong>CreativeMind holds all economic rights automatically, without needing an explicit IP assignment clause.</strong> Bianca retains authorship (and associated moral rights under French law — paternity, integrity) but cannot commercially exploit the software.<br><br><strong>EXCLUSIVE RIGHTS (Art. 4):</strong> CreativeMind, as economic rights holder, has the exclusive right to authorise or prohibit:<br>(a) <strong>Reproduction</strong> (Art. 4(1)(a)): any permanent or temporary reproduction of ArtGenius — loading, displaying, running, transmitting, storing. Even temporary RAM copies require authorisation.<br>(b) <strong>Translation, adaptation, arrangement</strong> (Art. 4(1)(b)): any modification, port to another platform, or derivative work based on ArtGenius.<br>(c) <strong>Distribution</strong> (Art. 4(1)(c)): any form of making copies available to the public, including rental. Subject to exhaustion on first authorised sale within the EU.<br><br><strong>PERMITTED ACTS (Arts. 5-6):</strong> Lawful users of ArtGenius retain certain rights: back-up copy (Art. 5(2) — cannot be excluded by contract), black-box analysis (Art. 5(3) — observe/study/test to determine underlying ideas), and narrow decompilation for interoperability (Art. 6). These cannot be waived contractually (except error correction under Art. 5(1)).<br><br><strong>CONCLUSION:</strong> Yes, ArtGenius can be protected by copyright under the Software Directive if it meets the originality threshold (almost certainly yes). CreativeMind holds all economic rights by virtue of Art. 2(3). Duration: 70 years post mortem auctoris (calculated from Bianca's death, not from creation). Protection is automatic — no registration required."},
+
+      {q:"b) Can the AI system itself hold the copyright of ArtGenius+ outputs?",
+       issues:[
+         "Issue 1 — Designation: can copyright be ascribed to a non-human entity at all?",
+         "The human authorship assumption in EU and international law (honour, reputation, death of author, moral rights)",
+         "Issue 2 — Originality: can AI-generated output meet 'author's own intellectual creation'?",
+         "Free and creative choices: does an AI make choices in the copyright sense?",
+         "Who might hold the copyright instead? Bianca? Prompter? CreativeMind? Public domain?",
+         "Open legal question — state of EU law",
+       ],
+       model:"<strong>CREATEMIND'S CLAIM FAILS. An AI system cannot hold copyright under current EU law.</strong> The analysis involves two distinct issues that must be addressed separately.<br><br><strong>ISSUE 1 — DESIGNATION: CAN COPYRIGHT BE ASCRIBED TO A NON-HUMAN ENTITY?</strong><br><br>The current EU and international copyright framework is built around the assumption of <em>human authorship</em>. This is apparent throughout the relevant legal instruments: the Berne Convention refers to 'author' in ways that presuppose a natural person — Art. 6<em>bis</em> protects 'honour and reputation,' which are quintessentially human attributes. The EU Term Directive calculates duration as '70 years <em>post mortem auctoris</em>' — after the death of the author — a concept that only applies to mortal beings. French law (applicable here, as CreativeMind is French) explicitly recognises divulgation rights and withdrawal rights — rights tied to the author's personal convictions and personality. None of these concepts can be meaningfully applied to an AI system, which has no reputation, no honour, no death, and no personal convictions.<br><br>These are not merely poetic observations — they reflect the underlying rationale of copyright in civil law: the work is an extension of the author's <em>personality</em>. An AI does not have a personality in any legally relevant sense. <strong>Conclusion on designation: copyright cannot be ascribed to an AI under the current EU framework.</strong><br><br><strong>ISSUE 2 — ORIGINALITY: DOES AI-GENERATED OUTPUT MEET THE STANDARD?</strong><br><br>Even if designation were possible, the originality question is separate. EU copyright requires the work to be the <em>author's own intellectual creation</em> — the product of <em>free and creative choices</em> that reflect the author's personality (<em>Infopaq</em> C-5/08, <em>Painer</em> C-145/10). 'Free' means the creator had genuine alternatives; 'creative' means the choices were not dictated by technical or functional constraints but expressed individuality.<br><br>When ArtGenius+ generates an image from a text prompt, it processes the input through its training parameters, weights, and generative algorithms. The output is determined by these pre-trained mechanisms — the system executes its programming. The legal question is whether this constitutes <em>free and creative choices</em> in the copyright sense. The prevailing scholarly and judicial view is <strong>no</strong>: the AI does not choose in any way comparable to a human author making expressive decisions. It produces statistically probable outputs based on training data. This is computation, not creation.<br><br><strong>WHO MIGHT HOLD COPYRIGHT INSTEAD?</strong><br><br>If neither the AI nor CreativeMind (through the AI) holds copyright in the outputs, three alternatives arise:<br><br><strong>(a) The human prompter:</strong> If a human provides creative, detailed prompts that genuinely direct the output — exercising authorial control over the creative process — that person might qualify as the author, based on the principle from <em>Druet v Cattelan</em> (FR 2024) that authorship belongs to whoever controls the creative process, not necessarily whoever physically executes it. The critical question is the level of creative specificity in the prompt: a generic prompt ('paint a sunset') leaves all creative decisions to the AI and likely gives no authorship; a highly detailed artistic direction ('paint a sunset in the style of late Turner with specific colour palette and compositional choices') might reflect sufficient human creative control to ground authorship. This is a developing and contested area of EU law.<br><br><strong>(b) Bianca as programmer of ArtGenius+:</strong> As author of the tool, Bianca (and through Art. 2(3), CreativeMind) holds copyright in the software. But this is copyright in the <em>program</em>, not in the individual <em>outputs</em> it generates. Distinguishing tool-authorship from output-authorship is legally complex and not yet resolved in EU law.<br><br><strong>(c) Public domain:</strong> If no human exercised sufficient creative control to qualify as author, the output may fall into the public domain — protectable by no one. This would mean CreativeMind cannot enforce any copyright in the ArtGenius+ generated images.<br><br><strong>CONCLUSION:</strong> CreativeMind's claim that the AI system holds copyright fails on both designation and originality grounds. The AI cannot be a copyright holder. The most commercially significant consequence is that ArtGenius+ outputs may not be protected by copyright at all unless a human (the prompter or programmer) exercised sufficient creative control — which is currently an open question in EU law that courts are beginning to address. CreativeMind should consider contractual protection and trade secret strategies as fallbacks, and ensure that any human creative input into the prompt process is documented and maximised."},
+    ],
+  },
+  {
+    label:"Past Exam C — Q14",
+    title:"ConnectVista / SocialSphere",
+    facts:"ConnectVista, a social network platform in the EU, has collected vast amounts of user data (personal info, contact/account details, location data, behavioral data, preferences, biometric data). ConnectVista arranges the data by type. SocialSphere (US) operates a similar platform and asks ConnectVista to share the data because of its crucial value.",
+    questions:[
+      {q:"a) Could the data collected by ConnectVista be protected by any IPR? If so, who would be the right holder?",
+       issues:[
+         "Fundamental principle: no EU data ownership right — data holder vs data owner",
+         "Database Directive analysis: does the collection meet Art. 1(2)?",
+         "Database copyright (Art. 3): original selection or arrangement?",
+         "Sui generis (Art. 7): substantial investment in obtaining/verifying/presenting? — apply spin-off doctrine (BHB)",
+         "Special category data (GDPR Art. 9): biometric data adds further layer",
+         "Who is the right holder if any right exists?",
+       ],
+       model:"<strong>PRELIMINARY: NO EU DATA OWNERSHIP RIGHT</strong><br>The data itself — personal info, location, behavioral data, biometric data — cannot be 'owned' as property under EU law. ConnectVista is a <strong>data holder</strong> with de facto control, not a data owner with a legal property right. Any IP protection must flow from a specific recognised right, not from ownership of the raw data.<br><br><strong>STEP 1 — DATABASE DEFINITION (Art. 1(2)):</strong><br>ConnectVista's collection is a database if it consists of independent works, data, or materials arranged systematically or methodically and individually accessible. The different data categories (personal info, contact details, location, behavioral, preferences, biometric) are independent of each other — a user's location data does not depend on their biometric data. They are arranged by type (systematically) and individually accessible via ConnectVista's infrastructure. <strong>The collection qualifies as a database within Art. 1(2).</strong><br><br><strong>STEP 2 — DATABASE COPYRIGHT (Art. 3):</strong><br>Copyright protects databases that are, by reason of the <em>selection or arrangement</em> of their contents, the author's own intellectual creation. ConnectVista arranges data 'by type' — personal info in one category, location in another, behavioral in another. This is the standard, obvious method of organising a user dataset. As in <em>Football Dataco v Yahoo</em>, standard logical/categorical arrangement does not constitute intellectual creation — any social network developer would organise data the same way. There is no creative freedom exercised in this structure. <strong>Conclusion: ConnectVista almost certainly has NO copyright in the database.</strong><br><br><strong>STEP 3 — SUI GENERIS RIGHT (Art. 7):</strong><br>Sui generis requires qualitatively and/or quantitatively substantial investment in the <em>obtaining, verification, or presentation</em> of the database contents.<br><br><em>Obtaining:</em> ConnectVista's data is either user-provided (personal info, preferences entered by users) or auto-collected (behavioral data, location data tracked by the platform). Under the <em>British Horseracing Board v William Hill</em> spin-off doctrine, investment in <em>creating</em> data as a byproduct of another activity does not constitute investment in <em>obtaining</em> pre-existing data. ConnectVista generates the data by running its social network — the data is a byproduct of operating the platform, not the result of a specific data-obtaining investment. <strong>Spin-off doctrine likely applies → obtaining investment not satisfied.</strong><br><br><em>Verification:</em> We have no facts about systematic verification processes (e.g. verifying that location data is accurate). Assumption: if ConnectVista invests substantially in verifying data accuracy, this ground might support sui generis. On current facts: unclear.<br><br><em>Presentation:</em> Presenting and structuring vast datasets for analytics could constitute substantial investment. On current facts: unclear.<br><br><strong>Conclusion on sui generis: PROBABLY NO, due to the spin-off doctrine on the obtaining ground. Possibly yes if substantial investment in verification/presentation can be demonstrated, but this is not supported by the facts as stated.</strong><br><br><strong>STEP 4 — GDPR / SPECIAL CATEGORY DATA:</strong><br>This is NOT an IP right but a critical additional layer. The data includes <strong>biometric data</strong> (Art. 9 GDPR — special category) and potentially health-related behavioral data. Special category data attracts heightened protection: processing is prohibited absent explicit consent or another Art. 9(2) ground. ConnectVista's data subjects have full GDPR rights over this data (access, rectification, erasure, portability, objection, rights on automated decisions). These data subject rights LIMIT ConnectVista's freedom to share the data with SocialSphere — they are not IP rights protecting ConnectVista, but constraints on how ConnectVista can use and transfer the data.<br><br><strong>WHO HOLDS ANY RIGHTS?</strong><br>If any database right exists: <strong>ConnectVista</strong> as the maker of the database (the entity that bore the investment). The users do not hold any database right — they hold GDPR data subject rights. ConnectVista holds the IP rights but is constrained by GDPR in how it exercises them vis-à-vis user data.<br><br><strong>CONCLUSION:</strong> The data as such cannot be protected by IP rights. The database as a whole is probably not protected (no copyright due to unoriginal arrangement; no sui generis due to spin-off doctrine). ConnectVista is a data holder, not a data owner. The most significant legal layer is GDPR, which gives users strong rights over their personal data and constrains ConnectVista's ability to share it."},
+
+      {q:"b) What are the relevant conditions for the transfer of personal data to SocialSphere under EU law?",
+       issues:[
+         "ConnectVista (EU controller) → SocialSphere (US) = international transfer — GDPR Chapter V applies",
+         "General principle Art. 44: transfer only with adequate protection",
+         "Mechanism 1: Adequacy Decision (Art. 45) — EU-US DPF 2023, risk of Schrems III",
+         "Mechanism 2: SCCs (Art. 46) — standardised contracts, most common fallback, need Transfer Impact Assessment",
+         "Mechanism 3: BCRs (Art. 47) — intra-group only, NOT applicable here",
+         "Art. 49 derogations — exceptional circumstances only, not for systematic bulk transfer",
+         "Additional conditions: data subject rights preserved, effective redress, special category safeguards, DPA Art. 28",
+       ],
+       model:"<strong>APPLICABLE LAW:</strong> The transfer of personal data from ConnectVista (EU-based controller) to SocialSphere (US-based) is an <em>international transfer</em> governed by <strong>GDPR Chapter V (Arts. 44–49)</strong>. The general principle is stated in Art. 44: personal data may only be transferred to a third country if the level of protection afforded to the data in that country is not undermined. This chapter applies regardless of what other conditions are met — it is an additional layer of compliance on top of the general GDPR obligations.<br><br><strong>AVAILABLE MECHANISMS:</strong><br><br><strong>Mechanism 1 — Adequacy Decision (Art. 45):</strong><br>The European Commission may decide that a third country ensures an adequate level of data protection. For transfers to the US, the relevant decision is the <strong>EU-US Data Privacy Framework (DPF)</strong>, adopted in July 2023, replacing the invalidated Privacy Shield. If SocialSphere is certified under the DPF, ConnectVista may transfer data freely without additional safeguards — the adequacy decision provides the legal basis.<br><br>Critical risk: the DPF may be challenged before the CJEU (as Privacy Shield was invalidated in <em>Schrems II</em> and Safe Harbor in <em>Schrems I</em>). A future invalidation would immediately terminate the adequacy basis and require ConnectVista to switch to an alternative mechanism. ConnectVista should maintain contingency arrangements.<br><br><strong>Mechanism 2 — Standard Contractual Clauses (Art. 46(2)(c)):</strong><br>SCCs are Commission-approved model contract clauses providing appropriate safeguards for transfers. They are the <em>most commonly used fallback mechanism</em> when no adequacy decision exists or is uncertain. ConnectVista (data exporter) and SocialSphere (data importer) would sign the applicable SCC modules (likely Controller-to-Controller or Controller-to-Processor, depending on SocialSphere's role).<br><br>Post-<em>Schrems II</em> requirement: ConnectVista must conduct a <strong>Transfer Impact Assessment (TIA)</strong> — evaluating whether US law (particularly intelligence surveillance laws, e.g. FISA Section 702) would prevent SocialSphere from honouring the SCC obligations. If the TIA reveals that US law undermines the safeguards, ConnectVista must implement supplementary measures (e.g. technical encryption measures, pseudonymisation) or halt the transfer.<br><br><strong>Mechanism 3 — Binding Corporate Rules (Art. 47):</strong><br>BCRs are internal data protection policies adopted by a corporate group for intra-group transfers. They require approval by the lead data protection authority. <strong>NOT APPLICABLE HERE</strong> — ConnectVista and SocialSphere are separate, independent companies, not entities within the same corporate group. BCRs cannot be used for transfers between unrelated companies.<br><br><strong>Mechanism 4 — Art. 49 Derogations:</strong><br>In the absence of an adequacy decision or appropriate safeguards, data may still be transferred in exceptional circumstances: explicit informed consent of the data subject; transfer necessary for contract performance; vital interests; public register data; or establishment/exercise/defence of legal claims. These derogations are <em>exceptional and narrowly construed</em> — they are not appropriate for the systematic, large-scale, commercial data sharing contemplated here. ConnectVista cannot rely on Art. 49 as a routine transfer mechanism.<br><br><strong>ADDITIONAL CONDITIONS FOR ALL MECHANISMS:</strong><br><br><strong>1. Data subject rights must remain exercisable:</strong> EU data subjects must still be able to exercise their GDPR rights (access, rectification, erasure, portability, objection) even after the transfer to SocialSphere. ConnectVista must ensure this through contractual terms with SocialSphere.<br><br><strong>2. Effective judicial redress:</strong> Data subjects must have effective remedies if their rights are violated by SocialSphere in the US. The DPF provides an arbitration mechanism; SCCs typically include data subject third-party beneficiary rights.<br><br><strong>3. Special category data (Art. 9):</strong> The biometric and behavioral data collected by ConnectVista is special category data. Any transfer of special category data requires an additional legal basis under Art. 9(2) — most likely explicit consent from each data subject or another applicable ground. This significantly increases the complexity of the transfer.<br><br><strong>4. Data Processing Agreement (Art. 28):</strong> If SocialSphere will process the data on behalf of ConnectVista (as a processor), ConnectVista must enter into a Data Processing Agreement (DPA) with SocialSphere specifying the purpose, duration, nature, and type of processing, as well as SocialSphere's obligations and rights. If SocialSphere acts as an independent controller, Art. 28 does not apply but the transfer conditions are stricter (SocialSphere independently determines purposes).<br><br><strong>CONCLUSION:</strong> The transfer is legally possible but requires careful compliance. The most practical route is the EU-US DPF if SocialSphere is certified, or SCCs with a Transfer Impact Assessment as a fallback. BCRs are unavailable (separate companies). Art. 49 derogations are inappropriate for systematic bulk sharing. The special category nature of biometric and behavioral data adds a further layer of compliance complexity that ConnectVista must address before any transfer proceeds. Non-compliance risks administrative fines of up to €20M or 4% of global annual turnover (Art. 83(4)-(5) GDPR)."},
+    ],
+  },
+];
+
+/* ============= STATE ============= */
+let state = {
+  exam: 'A',
+  questions: [],
+  current: 0,
+  score: 0,
+  answered: [],
+  shuffle: false,
+};
+
+let fcState = {
+  deck: 'all',
+  cards: [],
+  current: 0,
+  flipped: false,
+};
+
+/* ============= QUIZ LOGIC ============= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startExam(exam){
+  state.exam = exam;
+  state.questions = QUIZ_DATA[exam].slice();
+  if(state.shuffle) state.questions = shuffle(state.questions);
+  state.current = 0;
+  state.score = 0;
+  state.answered = new Array(state.questions.length).fill(null);
+  document.getElementById('results-area').hidden = true;
+  document.getElementById('quiz-container').hidden = false;
+  // Update active button
+  document.querySelectorAll('.exam-sel .btn').forEach(b=>{
+    b.classList.toggle('primary', b.dataset.exam === exam);
+  });
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = state.questions[state.current];
+  if(!q){ showResults(); return; }
+  document.getElementById('q-num').textContent = state.current + 1;
+  document.getElementById('q-total').textContent = state.questions.length;
+  document.getElementById('score-display').textContent = state.score + '/' + state.questions.length;
+  document.getElementById('progress-bar').style.width = (state.current / state.questions.length * 100) + '%';
+
+  const area = document.getElementById('question-area');
+  const isAnswered = state.answered[state.current] !== null;
+  let html = '<div class="qcard">';
+  html += '<div class="qnum">Question ' + (state.current + 1) + '</div>';
+  html += '<div class="qtext">' + q.q + '</div>';
+  html += '<div class="opts">';
+  q.opts.forEach((opt, i) => {
+    let cls = 'opt';
+    if(isAnswered){
+      if(i === q.correct) cls += ' correct';
+      else if(state.answered[state.current] === i) cls += ' wrong';
+    }
+    html += '<button class="' + cls + '" data-i="' + i + '"' + (isAnswered ? ' disabled' : '') + '>' + opt + '</button>';
+  });
+  html += '</div>';
+  if(isAnswered){
+    html += '<div class="explanation"><strong>Explanation:</strong> ' + q.exp + '</div>';
+  }
+  html += '</div>';
+  area.innerHTML = html;
+
+  area.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = parseInt(e.currentTarget.dataset.i);
+      answerQuestion(i);
+    });
+  });
+
+  document.getElementById('prev-btn').disabled = state.current === 0;
+  document.getElementById('next-btn').textContent = state.current === state.questions.length - 1 ? 'Finish ✓' : 'Next →';
+}
+
+function answerQuestion(i){
+  if(state.answered[state.current] !== null) return;
+  state.answered[state.current] = i;
+  if(i === state.questions[state.current].correct) state.score++;
+  renderQuestion();
+}
+
+function nextQ(){
+  if(state.current < state.questions.length - 1){
+    state.current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+function prevQ(){
+  if(state.current > 0){
+    state.current--;
+    renderQuestion();
+  }
+}
+
+function showResults(){
+  const pct = Math.round(state.score / state.questions.length * 100);
+  let verdict = '', vclass = '';
+  if(pct >= 85){ verdict = "🎉 Excellent! You're exam-ready on this material."; vclass = 'great'; }
+  else if(pct >= 65){ verdict = "👍 Solid. Review the questions you missed before the exam."; vclass = 'good'; }
+  else { verdict = "📚 Keep practicing. Re-read the explanations and revisit the study guide."; vclass = 'work'; }
+
+  const wrong = state.answered.map((a,idx) => a !== state.questions[idx].correct ? idx : -1).filter(x => x >= 0);
+
+  let html = '<div class="results">';
+  html += '<div class="qnum">Quiz Complete</div>';
+  html += '<div class="score">' + state.score + ' / ' + state.questions.length + '</div>';
+  html += '<div class="pct">' + pct + '%</div>';
+  html += '<div class="verdict ' + vclass + '">' + verdict + '</div>';
+  if(wrong.length > 0){
+    html += '<p style="text-align:left;margin-top:18px"><strong>Questions you got wrong:</strong></p><ul style="text-align:left">';
+    wrong.forEach(i => {
+      html += '<li>Q' + (i+1) + ': ' + state.questions[i].q + '</li>';
+    });
+    html += '</ul>';
+  }
+  html += '<div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">';
+  html += '<button class="btn primary" onclick="startExam(\'' + state.exam + '\')">🔄 Retry</button>';
+  if(wrong.length > 0){
+    html += '<button class="btn" onclick="retryWrong()">Review wrong only</button>';
+  }
+  html += '</div></div>';
+
+  document.getElementById('quiz-container').hidden = true;
+  const rArea = document.getElementById('results-area');
+  rArea.hidden = false;
+  rArea.innerHTML = html;
+}
+
+function retryWrong(){
+  const wrong = state.answered.map((a,idx) => a !== state.questions[idx].correct ? state.questions[idx] : null).filter(x => x);
+  state.questions = wrong;
+  state.current = 0;
+  state.score = 0;
+  state.answered = new Array(wrong.length).fill(null);
+  document.getElementById('results-area').hidden = true;
+  document.getElementById('quiz-container').hidden = false;
+  renderQuestion();
+}
+
+/* ============= FLASHCARDS LOGIC ============= */
+function startDeck(deck){
+  fcState.deck = deck;
+  fcState.cards = (FC_DATA[deck] || FC_DATA.all).slice();
+  fcState.current = 0;
+  fcState.flipped = false;
+  document.querySelectorAll('#panel-flashcards .exam-sel .btn').forEach(b => {
+    b.classList.toggle('primary', b.dataset.deck === deck);
+  });
+  renderCard();
+}
+
+function renderCard(){
+  const card = fcState.cards[fcState.current];
+  document.getElementById('fc-counter').textContent = 'Card ' + (fcState.current + 1) + ' / ' + fcState.cards.length;
+  document.getElementById('fc-front').hidden = fcState.flipped;
+  document.getElementById('fc-back').hidden = !fcState.flipped;
+  if(fcState.flipped){
+    document.getElementById('fc-back').innerHTML = card.b;
+  } else {
+    document.getElementById('fc-front').innerHTML = card.f;
+  }
+}
+
+function flipCard(){ fcState.flipped = !fcState.flipped; renderCard(); }
+function nextCard(){
+  if(fcState.current < fcState.cards.length - 1){
+    fcState.current++;
+    fcState.flipped = false;
+    renderCard();
+  }
+}
+function prevCard(){
+  if(fcState.current > 0){
+    fcState.current--;
+    fcState.flipped = false;
+    renderCard();
+  }
+}
+function shuffleDeck(){
+  fcState.cards = shuffle(fcState.cards);
+  fcState.current = 0;
+  fcState.flipped = false;
+  renderCard();
+}
+
+/* ============= SCENARIOS LOGIC ============= */
+function renderScenarios(){
+  const c = document.getElementById('scenarios-list');
+  let html = '';
+  SCENARIOS.forEach((s, si) => {
+    html += '<div class="scenario-card">';
+    html += '<span class="label">' + s.label + '</span>';
+    html += '<h3>' + s.title + '</h3>';
+    html += '<div class="facts">' + s.facts + '</div>';
+    s.questions.forEach((qObj, qi) => {
+      html += '<div style="margin-top:14px"><strong>Q:</strong> ' + qObj.q + '</div>';
+      html += '<div class="reveal">';
+      html += '<button class="btn" onclick="toggleReveal(\'s' + si + 'q' + qi + 'i\')">Show key issues to address</button> ';
+      html += '<button class="btn" onclick="toggleReveal(\'s' + si + 'q' + qi + 'm\')">Show model answer</button>';
+      html += '<div class="reveal-content" id="s' + si + 'q' + qi + 'i"><strong>Issues to spot:</strong><ul>';
+      qObj.issues.forEach(iss => { html += '<li>' + iss + '</li>'; });
+      html += '</ul></div>';
+      html += '<div class="reveal-content" id="s' + si + 'q' + qi + 'm"><strong>Model answer:</strong><br><br>' + qObj.model + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+}
+
+function toggleReveal(id){
+  const el = document.getElementById(id);
+  el.classList.toggle('shown');
+}
+
+/* ============= EVENT WIRING ============= */
+document.querySelectorAll('.mode-tab').forEach(t => {
+  t.addEventListener('click', e => {
+    const mode = e.currentTarget.dataset.mode;
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + mode).classList.add('active');
+    if(mode === 'flashcards' && fcState.cards.length === 0) startDeck('all');
+  });
+});
+
+document.querySelectorAll('#panel-quiz .exam-sel .btn').forEach(b => {
+  b.addEventListener('click', e => startExam(e.currentTarget.dataset.exam));
+});
+
+document.querySelectorAll('#panel-flashcards .exam-sel .btn').forEach(b => {
+  b.addEventListener('click', e => startDeck(e.currentTarget.dataset.deck));
+});
+
+document.getElementById('next-btn').addEventListener('click', nextQ);
+document.getElementById('prev-btn').addEventListener('click', prevQ);
+document.getElementById('shuffle-toggle').addEventListener('change', e => {
+  state.shuffle = e.target.checked;
+  startExam(state.exam);
+});
+
+document.getElementById('fc-flip').addEventListener('click', flipCard);
+document.getElementById('fc-next').addEventListener('click', nextCard);
+document.getElementById('fc-prev').addEventListener('click', prevCard);
+document.getElementById('fc-shuffle').addEventListener('click', shuffleDeck);
+document.getElementById('flashcard').addEventListener('click', e => {
+  if(e.target.tagName !== 'BUTTON') flipCard();
+});
+
+// Init
+startExam('A');
+renderScenarios();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  const activeMode = document.querySelector('.mode-tab.active').dataset.mode;
+  if(activeMode === 'quiz' && e.key === 'ArrowRight') nextQ();
+  if(activeMode === 'quiz' && e.key === 'ArrowLeft') prevQ();
+  if(activeMode === 'flashcards'){
+    if(e.key === 'ArrowRight') nextCard();
+    if(e.key === 'ArrowLeft') prevCard();
+    if(e.key === ' '){ e.preventDefault(); flipCard(); }
+  }
+});
+</script>
+</body>
+</html>
